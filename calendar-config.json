@@ -6,6 +6,7 @@
     "nba": { "teams": [] },
     "mlb": { "teams": [] },
     "f1": { "main_sessions_only": true },
+    "motogp": { "main_sessions_only": true },
     "epl": { "teams": [] },
     "laliga": { "teams": [] }
   }

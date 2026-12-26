@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build subscribable .ics calendars from ESPN schedules.
+"""Build subscribable .ics calendars from ESPN (and MotoGP) schedules.
 
 Runs inside GitHub Actions (see .github/workflows/update-calendar.yml).
 Standard library only, so nothing needs to be installed.
@@ -25,6 +25,7 @@ LEAGUES = {
     "nba":    dict(name="NBA",  icon="🏀", sport="basketball", league="nba",            kind="us",     dur=150),
     "mlb":    dict(name="MLB",  icon="⚾", sport="baseball",   league="mlb",            kind="us",     dur=180),
     "f1":     dict(name="F1",   icon="🏁", sport="racing",     league="f1",             kind="race",   dur=120),
+    "motogp": dict(name="MotoGP", icon="🏍️", kind="race", dur=60, source="motogp", optional=True),
     "epl":    dict(name="英超", icon="⚽", sport="soccer",     league="eng.1",          kind="soccer", dur=120),
     "laliga": dict(name="西甲", icon="⚽", sport="soccer",     league="esp.1",          kind="soccer", dur=120),
     "ucl":    dict(name="歐冠", icon="⚽", sport="soccer",     league="uefa.champions", kind="soccer", dur=120),
@@ -135,6 +136,62 @@ def fetch_league(lg, start, end):
     return boards
 
 
+# ESPN has no MotoGP. motogp.com's own (undocumented) API does, but it refuses browser
+# requests from other sites, so only this script can read it, never the page.
+MOTOGP_API = os.environ.get("MOTOGP_API", "https://api.motogp.pulselive.com/motogp/v1")
+MOTOGP_SESSIONS = {"PR": "Practice", "WUP": "Warm Up", "Q1": "Q1", "Q2": "Q2",
+                   "SPQ": "Sprint Qualifying", "SPR": "Sprint"}
+MOTOGP_STATES = {"FINISHED": "post", "NOT-STARTED": "pre"}
+
+
+def motogp_gp_name(name):
+    """"PT GRAND PRIX OF THAILAND " -> "Thailand GP" (drops the sponsor)."""
+    place = re.sub(r"\s+", " ", name or "").strip()
+    place = re.sub(r"^.*GRAND PRIX OF (THE )?", "", place, flags=re.I)
+    place = re.split(r" and ", place, flags=re.I)[0]
+    return f"{place.title()} GP" if place else "Grand Prix"
+
+
+def motogp_event(ev):
+    """Convert one MotoGP round to the ESPN event shape used by the rest of this file."""
+    if ev.get("kind") != "GP" or ev.get("status") == "CANCELLED" or not ev.get("date_start"):
+        return None
+    gp = motogp_gp_name(ev.get("name"))
+    # Noon UTC on the local start date, so the day stays the same in Asia, Europe and America.
+    out = dict(id=ev["id"], name=gp, shortName=gp, date=f"{ev['date_start'][:10]}T12:00:00Z",
+               circuit=dict(fullName=(ev.get("circuit") or {}).get("name") or ""), competitions=[])
+    sessions = [b for b in ev.get("broadcasts") or []
+                if b.get("type") == "SESSION" and (b.get("category") or {}).get("acronym") == "MGP"]
+    for b in sessions:
+        start = parse_time(b.get("date_start"))
+        if b.get("status") == "CANCELLED" or not start:
+            continue
+        code = b.get("shortname") or ""
+        # A rescheduled race is listed as RAC2.
+        text = "Race" if code.startswith("RAC") else MOTOGP_SESSIONS.get(code) or code or b.get("name")
+        out["competitions"].append(dict(
+            id=b["id"], date=start.strftime("%Y-%m-%dT%H:%M:%SZ"), type=dict(text=text),
+            status=dict(type=dict(state=MOTOGP_STATES.get(b.get("status"), "in")))))
+    if not out["competitions"]:
+        if sessions:
+            return None  # every session was cancelled
+        out["allDay"] = True  # timetable not published yet
+    return out
+
+
+def fetch_motogp(start, end):
+    """One request per season."""
+    events = []
+    for year in range(start.year, end.year + 1):
+        rounds = get_json(f"{MOTOGP_API}/events?seasonYear={year}")
+        if not isinstance(rounds, list):
+            raise ValueError(f"unexpected MotoGP response for {year}")
+        events += [e for e in map(motogp_event, rounds) if e]
+    if not events:
+        raise ValueError("MotoGP returned no rounds")
+    return [dict(events=events)]
+
+
 def fetch_teams(lg):
     for q in ("", "?limit=300"):
         try:
@@ -162,7 +219,7 @@ def slim_status(s):
 
 def slim_event(ev, kind):
     """Keep only the ESPN fields that normalize() in index.html reads."""
-    out = pick(ev, ("id", "date", "name", "shortName"))
+    out = pick(ev, ("id", "date", "name", "shortName", "allDay"))
     if ev.get("status"):
         out["status"] = slim_status(ev["status"])
     for k in ("circuit", "venue"):
@@ -220,6 +277,7 @@ def parse_time(s):
     if not s:
         return None
     s = s.replace("Z", "+00:00")
+    s = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", s)  # MotoGP writes "+0700"
     if len(s) == 22 and s[16] == "+":  # "2026-10-13T23:30+00:00" (no seconds)
         s = s[:16] + ":00" + s[16:]
     try:
@@ -251,7 +309,11 @@ def session_label(raw):
     if re.search(r"fp ?3|practice 3", s): return "三練", False
     if re.search(r"shootout|sprint qual|\bss\b|\bsq\b", s): return "衝刺排位", True
     if re.search(r"sprint|\bsr\b", s): return "衝刺賽", True
+    if re.search(r"\bq1\b", s): return "排位賽 Q1", True
+    if re.search(r"\bq2\b", s): return "排位賽 Q2", True
     if "qual" in s: return "排位賽", True
+    if "warm up" in s: return "暖身", False
+    if "practice" in s: return "練習", False
     if "race" in s: return "正賽", True
     return (raw or "場次").strip() or "場次", True
 
@@ -262,6 +324,8 @@ def normalize(key, lg, ev):
         gp = ev.get("shortName") or ev.get("name") or "Grand Prix"
         venue = (ev.get("circuit") or {}).get("fullName") or ""
         comps = ev.get("competitions") or []
+        if ev.get("allDay"):
+            return [race_weekend(key, lg, gp, parse_time(ev.get("date")), venue)]
         if not comps:
             comps = [dict(id="event", date=ev.get("date"), type={"text": "Race"})]
         for c in comps:
@@ -273,7 +337,7 @@ def normalize(key, lg, ev):
             state = ((c.get("status") or {}).get("type") or {}).get("state")
             out.append(dict(
                 uid=f"{key}-{ev.get('id')}-{c.get('id')}",
-                start=start, minutes=120 if label == "正賽" else 60,
+                start=start, minutes=lg["dur"] if label == "正賽" else 60,
                 summary=f"{lg['icon']} {lg['name']}｜{gp} {label}",
                 description=f"{ev.get('name') or gp}・{label}" + ("\n已結束" if state == "post" else ""),
                 location=venue, main=main, teams=set(), cancelled=False,
@@ -308,6 +372,12 @@ def normalize(key, lg, ev):
     return out
 
 
+def race_weekend(key, lg, label, t, venue=""):
+    return dict(uid=f"{key}-cal-{t.date().isoformat()}", start=t, minutes=0, all_day=True,
+                summary=f"{lg['icon']} {lg['name']}｜{label} 週末", description="場次時間尚未公布",
+                location=venue, main=True, teams=set(), cancelled=False)
+
+
 def calendar_fallback(key, lg, boards, start, end):
     """F1 off-weekends: ESPN may list only the season calendar. Use it as all-day entries."""
     out = []
@@ -318,10 +388,7 @@ def calendar_fallback(key, lg, boards, start, end):
             t = parse_time(it["startDate"])
             if not t or not (start <= t.date() <= end):
                 continue
-            label = it.get("label") or "Grand Prix"
-            out.append(dict(uid=f"{key}-cal-{t.date().isoformat()}", start=t, minutes=0, all_day=True,
-                            summary=f"{lg['icon']} {lg['name']}｜{label} 週末", description="場次時間尚未公布",
-                            location="", main=True, teams=set(), cancelled=False))
+            out.append(race_weekend(key, lg, it.get("label") or "Grand Prix", t))
     return out
 
 
@@ -408,7 +475,10 @@ def main():
     fetched = {}
     for key in sorted(LEAGUES, key=lambda k: k not in wanted):
         try:
-            fetched[key] = fetch_league(LEAGUES[key], data_start, data_end), None
+            if LEAGUES[key].get("source") == "motogp":
+                fetched[key] = fetch_motogp(data_start, data_end), None
+            else:
+                fetched[key] = fetch_league(LEAGUES[key], data_start, data_end), None
         except Exception as e:
             fetched[key] = None, e
     teams_by_league = {k: fetch_teams(lg) for k, lg in LEAGUES.items() if lg["kind"] != "race"}
@@ -416,7 +486,10 @@ def main():
     for key, lg in LEAGUES.items():
         boards, err = fetched[key]
         if boards is not None:
-            n = write_data(os.path.join(data_dir, f"{key}.json"), lg, boards, data_start, data_end, now)
+            lo, hi = data_start, data_end
+            if lg.get("source") == "motogp":  # whole seasons were fetched
+                lo, hi = dt.date(lo.year, 1, 1), dt.date(hi.year, 12, 31)
+            n = write_data(os.path.join(data_dir, f"{key}.json"), lg, boards, lo, hi, now)
             print(f"  網頁資料 {lg['name']}：{n} 場")
         elif key not in wanted:
             # Not in the subscription: the page falls back to ESPN for it, so just warn.
@@ -435,7 +508,8 @@ def main():
         boards, e = fetched[key]
         if boards is None:
             print(f"✗ {lg['name']} 抓取失敗：{e!r}", file=sys.stderr)
-            failed.append(lg["name"])
+            if not lg.get("optional"):  # an optional source must not hold back the other leagues
+                failed.append(lg["name"])
             status[key] = dict(name=lg["name"], ok=False, error=str(e))
             continue
 

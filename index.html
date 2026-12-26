@@ -180,7 +180,7 @@ a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
     <h1>我的賽程日曆</h1>
     <p class="hint">勾選想看的聯賽，比賽時間會自動換成你電腦的當地時間。☾ 表示凌晨開打。</p>
     <div class="leagues" id="leagueList"></div>
-    <p class="source">賽程資料來自 ESPN 公開 API，由 GitHub 每 2 小時整理一次；能連到 ESPN 時，近幾天的比分會即時更新。</p>
+    <p class="source">賽程資料來自 ESPN 公開 API（MotoGP 來自 motogp.com），由 GitHub 每 2 小時整理一次；能連到 ESPN 時，近幾天的比分會即時更新。</p>
   </aside>
   <main>
     <div class="bar">
@@ -228,6 +228,8 @@ const LEAGUES = [
   {key:'nba', icon:'🏀',    name:'NBA',     sport:'basketball', league:'nba',            color:'#E0612B', dur:150, kind:'us'},
   {key:'mlb', icon:'⚾',    name:'MLB',     sport:'baseball',   league:'mlb',            color:'#2F62B3', dur:180, kind:'us'},
   {key:'f1', icon:'🏁',     name:'F1',      sport:'racing',     league:'f1',             color:'#D7263D', dur:120, kind:'race'},
+  // ESPN has no MotoGP; the data comes only from calendar/data/motogp.json (localOnly).
+  {key:'motogp', icon:'🏍️', name:'MotoGP',  color:'#C2268B', dur:60, kind:'race', localOnly:true},
   {key:'epl', icon:'⚽',    name:'英超',     sport:'soccer',     league:'eng.1',          color:'#7446AE', dur:120, kind:'soccer'},
   {key:'laliga', icon:'⚽', name:'西甲',     sport:'soccer',     league:'esp.1',          color:'#C98A06', dur:120, kind:'soccer'},
   {key:'ucl', icon:'⚽',    name:'歐冠',     sport:'soccer',     league:'uefa.champions', color:'#1F7A8C', dur:120, kind:'soccer'},
@@ -239,8 +241,8 @@ const LEAGUES = [
 const LG = Object.fromEntries(LEAGUES.map(l=>[l.key,l]));
 const API = 'https://site.api.espn.com/apis/site/v2/sports';
 const STORE = 'my-sports-calendar-v1';
-const APP_VERSION = '1.1';
-const APP_DATE = '2026-10-18';
+const APP_VERSION = '1.2';
+const APP_DATE = '2026-12-26';
 // Same-origin copy of the ESPN data, written by build_ics.py. The iOS home-screen app
 // blocks cross-origin requests, so the page reads this first and uses ESPN only as a fallback.
 const HOSTED = /^https?:$/.test(location.protocol);
@@ -261,8 +263,8 @@ const utcStamp = d => d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
 /* ---------- state ---------- */
 function defaultState(){
   return {
-    enabled:{nba:true, mlb:true, f1:true, epl:true, laliga:true},
-    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, view:'grid'
+    enabled:{nba:true, mlb:true, f1:true, motogp:true, epl:true, laliga:true},
+    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, view:'grid'
   };
 }
 function loadState(){
@@ -317,16 +319,30 @@ function sessionLabel(raw){
   if(/fp ?3|practice 3/.test(s)) return {label:'三練', main:false};
   if(/shootout|sprint qual|\bss\b|\bsq\b/.test(s)) return {label:'衝刺排位', main:true};
   if(/sprint|\bsr\b/.test(s)) return {label:'衝刺賽', main:true};
+  if(/\bq1\b/.test(s)) return {label:'排位賽 Q1', main:true};
+  if(/\bq2\b/.test(s)) return {label:'排位賽 Q2', main:true};
   if(/qual/.test(s)) return {label:'排位賽', main:true};
+  if(/warm up/.test(s)) return {label:'暖身', main:false};
+  if(/practice/.test(s)) return {label:'練習', main:false};
   if(/race/.test(s)) return {label:'正賽', main:true};
   return {label: raw.trim() || '場次', main:true};
 }
+
+// A race weekend whose session times are not published yet.
+function raceWeekend(lg, label, date, venue){
+  return {id:`${lg.key}-cal-${date}`, lg:lg.key, date:new Date(date), grid:`${label} 週末`, list:'大獎賽週末',
+          title:label, sub:'場次時間尚未公布', venue, note:'', teamIds:[], main:true, allDay:true};
+}
+
+// Minutes an event takes in an exported calendar.
+const eventMins = e => LG[e.lg].kind === 'race' && e.list !== '正賽' ? 60 : LG[e.lg].dur;
 
 function normalize(lg, ev){
   if(lg.kind === 'race'){
     const gp = ev.shortName || ev.name || 'Grand Prix';
     const venue = ev.circuit?.fullName || ev.venue?.fullName || '';
     const comps = ev.competitions || [];
+    if(ev.allDay) return [raceWeekend(lg, gp, ev.date, venue)];
     if(!comps.length){
       return [{id:`${lg.key}-${ev.id}`, lg:lg.key, date:new Date(ev.date), grid:gp, list:gp, title:ev.name||gp,
                sub:'', venue, note:'', teamIds:[], main:true}];
@@ -447,7 +463,11 @@ async function getLeague(lg, fromD, toD){
   const key = `${lg.key}|${ymd(fromD)}|${ymd(toD)}`;
   if(cache.has(key)) return cache.get(key);
   let boards = await localBoards(lg, fromD, toD);
-  if(boards) liveKeys.add(lg.key);
+  if(lg.localOnly){
+    if(!await getLocal(lg)) throw new Error('nodata');
+    boards ??= [{events:[]}];   // outside the seasons we have
+  }
+  else if(boards) liveKeys.add(lg.key);
   else boards = await espnBoards(lg, fromD, toD);
   const j = boards[0];
   let out = [];
@@ -456,10 +476,7 @@ async function getLeague(lg, fromD, toD){
     const cal = j.leagues?.[0]?.calendar || [];
     for(const it of cal){
       if(!it || typeof it !== 'object' || !it.startDate) continue;
-      const d = new Date(it.startDate);
-      const label = it.label || 'Grand Prix';
-      out.push({id:`${lg.key}-cal-${it.startDate}`, lg:lg.key, date:d, grid:`${label} 週末`, list:'大獎賽週末',
-                title:label, sub:'場次時間尚未公布', venue:'', note:'', teamIds:[], main:true, allDay:true});
+      out.push(raceWeekend(lg, it.label || 'Grand Prix', it.startDate, ''));
     }
   }
   out = out.filter(e => !isNaN(e.date));
@@ -480,8 +497,8 @@ async function load(){
     if(r.status==='fulfilled') all.push(...r.value);
     else {
       const m = r.reason?.message || '';
-      failed.push(`${enabled[i].name}（${/^\d+$/.test(m) ? 'HTTP ' + m : '連線被拒'}）`);
-      if(!/^\d+$/.test(m)) netFails++;
+      failed.push(`${enabled[i].name}（${m === 'nodata' ? '找不到資料檔' : /^\d+$/.test(m) ? 'HTTP ' + m : '連線被拒'}）`);
+      if(m !== 'nodata' && !/^\d+$/.test(m)) netFails++;
     }
   });
   blocked = failed.length > 0 && netFails === failed.length && failed.length === enabled.length;
@@ -512,7 +529,7 @@ async function refreshLive(token, leagues, from, to){
 function visibleEvents(){
   return events.filter(e => {
     if(!state.enabled[e.lg]) return false;
-    if(e.lg === 'f1' && state.f1Main && !e.main) return false;
+    if(LG[e.lg].kind === 'race' && state[e.lg + 'Main'] && !e.main) return false;
     const picks = state.teams[e.lg];
     if(picks && picks.length && !e.teamIds.some(id => picks.includes(id))) return false;
     return true;
@@ -562,11 +579,11 @@ function renderLeagues(){
     if(on){
       if(lg.kind === 'race'){
         const l = document.createElement('label'); l.className = 'lg-sub';
-        l.innerHTML = `<input type="checkbox" ${state.f1Main?'checked':''}>只看排位、衝刺與正賽`;
-        l.querySelector('input').onchange = e => { state.f1Main = e.target.checked; saveState(); render(); };
+        l.innerHTML = `<input type="checkbox" ${state[lg.key + 'Main']?'checked':''}>只看排位、衝刺與正賽`;
+        l.querySelector('input').onchange = e => { state[lg.key + 'Main'] = e.target.checked; saveState(); render(); };
         const h = document.createElement('label'); h.className = 'lg-sub';
-        h.innerHTML = `<input type="checkbox" ${state.f1Highlight?'checked':''}>在日曆上醒目顯示`;
-        h.querySelector('input').onchange = e => { state.f1Highlight = e.target.checked; saveState(); render(); };
+        h.innerHTML = `<input type="checkbox" ${state[lg.key + 'Highlight']?'checked':''}>在日曆上醒目顯示`;
+        h.querySelector('input').onchange = e => { state[lg.key + 'Highlight'] = e.target.checked; saveState(); render(); };
         div.append(l, h);
       }else{
         const b = document.createElement('button'); b.className = 'lg-sub';
@@ -604,7 +621,7 @@ function render(){
   else renderList(cal, byDay, inMonth.length);
 }
 
-const isHl = e => e.lg === 'f1' && state.f1Highlight;
+const isHl = e => LG[e.lg].kind === 'race' && !!state[e.lg + 'Highlight'];
 function evButton(e, cls){
   const lg = LG[e.lg];
   const b = document.createElement('button');
@@ -700,7 +717,7 @@ function bindBackdrop(dlg){ dlg.addEventListener('click', e => { if(e.target ===
 
 function gcalLink(e){
   const lg = LG[e.lg];
-  const endD = new Date(e.date.getTime() + (e.main && e.lg==='f1' && e.list==='正賽' ? 120 : e.lg==='f1' ? 60 : lg.dur) * 60000);
+  const endD = new Date(e.date.getTime() + eventMins(e) * 60000);
   const p = new URLSearchParams({action:'TEMPLATE', text:`[${lg.name}] ${e.title}`, dates:`${utcStamp(e.date)}/${utcStamp(endD)}`, details:'來自我的賽程日曆', location:e.venue || ''});
   return `https://calendar.google.com/calendar/render?${p}`;
 }
@@ -817,7 +834,7 @@ function exportIcs(){
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//my-sports-calendar//ZH-TW','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:我的賽程'];
   for(const e of list){
     const lg = LG[e.lg];
-    const mins = e.lg==='f1' ? (e.list==='正賽' ? 120 : 60) : lg.dur;
+    const mins = eventMins(e);
     lines.push('BEGIN:VEVENT', `UID:${e.id}@my-sports-calendar`, `DTSTAMP:${now}`);
     if(e.allDay){
       const d = e.date;
@@ -841,7 +858,7 @@ function exportIcs(){
 
 /* ---------- diagnose ---------- */
 async function diagnose(){
-  const lg = LEAGUES.find(l => failed.some(f => f.startsWith(l.name))) || LG.nba;
+  const lg = LEAGUES.find(l => !l.localOnly && failed.some(f => f.startsWith(l.name))) || LG.nba;
   const t = new Date(), d0 = ymd(t), d6 = ymd(addDays(t,6));
   const base = `${API}/${lg.sport}/${lg.league}`;
   const tests = [
@@ -884,7 +901,7 @@ function buildConfig(){
   const leagues = {};
   for(const l of LEAGUES){
     if(!state.enabled[l.key]) continue;
-    if(l.kind === 'race'){ leagues[l.key] = {main_sessions_only: !!state.f1Main}; continue; }
+    if(l.kind === 'race'){ leagues[l.key] = {main_sessions_only: !!state[l.key + 'Main']}; continue; }
     const ids = state.teams[l.key] || [];
     leagues[l.key] = ids.length ? {teams: ids, team_names: (state.teamNames[l.key] || []).join('、')} : {teams: []};
   }
