@@ -1,59 +1,65 @@
-/* Colours and materials.
-   Layers, back to front: red and white glow, content cards, floating glass bars, sheets and dialogs. */
+/* Liquid Glass in graphite.
+   Layers, back to front: soft pools of light, glass cards, floating glass bars, sheets and dialogs. */
 :root{
   color-scheme:light dark;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#FFF5F5; --glow-a:#FF8C98; --glow-b:#FFC4BC; --base:#FFF7F5;
-  --ink:#261417; --muted:#6A4E53;
-  --card:rgba(255,255,255,.78); --glass:rgba(255,255,255,.62); --sheet:rgba(255,251,251,.84);
-  --soft:rgba(255,255,255,.58); --hover:rgba(255,255,255,.60);
-  --line:rgba(150,30,50,.13); --rim:rgba(255,255,255,.95);
-  --accent:#BE0F2C; --accent-ink:#FFFFFF; --today-ink:#FFFFFF;
-  --late:#E6E8F3; --late-ink:#363D63; --err:#85460A; --ok:#1B6B45;
-  --tint-base:#FFFFFF; --thumb:#FFFFFF; --tint:17%; --switch-off:rgba(110,50,60,.24);
-  --gloss:linear-gradient(#FFFFFF, rgba(255,255,255,.62) 52%, rgba(255,236,238,.80));
-  --gloss-edge:inset 0 1px 0 #FFFFFF, inset 0 -1px 2px rgba(190,15,44,.10);
-  --shadow:0 1px 2px rgba(120,20,40,.06), 0 8px 24px rgba(120,20,40,.09);
-  --shadow-float:0 2px 6px rgba(120,20,40,.08), 0 16px 38px rgba(120,20,40,.17);
-  /* Glossy red, for the main button and today. The light sits in the top edge, clear of the text. */
-  --gloss-red:linear-gradient(#DE2C48, #C8102E 46%, #B30A26);
-  --gloss-red-edge:inset 0 1px 0 rgba(255,255,255,.50), inset 0 -2px 4px rgba(90,0,18,.22), 0 6px 16px rgba(190,15,44,.26);
+  --scene:url(bg/light-phone.jpg); --scene-wide:url(bg/light-wide.jpg);
+  --bg:#DFE2E7; --ink:#212222; --muted:#515354;
+  /* glass bodies */
+  --card:linear-gradient(160deg, rgba(255,255,255,.66), rgba(255,255,255,.36) 55%, rgba(255,255,255,.52));
+  --hero:radial-gradient(90% 70% at 12% 0%, rgba(255,255,255,.60), transparent 70%), linear-gradient(155deg, rgba(255,255,255,.42), rgba(255,255,255,.16) 50%, rgba(255,255,255,.40));
+  --glass:rgba(255,255,255,.46); --sheet:rgba(243,244,246,.84); --btn:rgba(255,255,255,.55);
+  --soft:rgba(255,255,255,.42); --hover:rgba(255,255,255,.45);
+  /* light caught on the edges */
+  --rim:conic-gradient(from 300deg, #fff, rgba(255,255,255,.85) 14%, rgba(120,125,140,.20) 30%, rgba(120,125,140,.26) 42%, #fff 52%, rgba(120,125,140,.26) 64%, rgba(120,125,140,.20) 80%, rgba(255,255,255,.9) 93%, #fff);
+  --lens:inset 0 6px 12px -8px #fff, inset 0 -8px 14px -10px #fff;
+  --lens-hero:inset 0 0 0 5px rgba(255,255,255,.22), inset 0 8px 10px -7px #fff, inset 0 -9px 11px -8px #fff, inset 6px 0 9px -8px #fff, inset -6px 0 9px -8px #fff;
+  --edge:rgba(255,255,255,.95); --hairline:rgba(40,45,60,.10); --line:rgba(0,0,0,.11);
+  --drop:rgba(40,46,66,.34); --node:#797A7C; --halo:rgba(255,255,255,.6);
+  /* amber marks the time and the races; switches and links use the control colour */
+  --accent:#7F5D35; --accent-ink:#FFFFFF; --control:#3F4145; --control-ink:#FFFFFF; --main:linear-gradient(#4A4B4F, #2C2D30); --main-ink:#FFFFFF;
+  --chip:rgba(255,255,255,.72); --tint:15%; --switch-off:rgba(110,114,124,.30); --knob:#FFFFFF;
+  --err:#9C2A1E; --ok:#1B6B45; --solid:#F4F5F6;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#190D10; --glow-a:#8E1229; --glow-b:#4F1220; --base:#1E1013;
-    --ink:#FFF1F2; --muted:#D3B6BB;
-    --card:rgba(52,28,34,.72); --glass:rgba(66,34,41,.62); --sheet:rgba(44,23,28,.86);
-    --soft:rgba(255,255,255,.07); --hover:rgba(255,255,255,.08);
-    --line:rgba(255,220,225,.14); --rim:rgba(255,225,230,.20);
-    --accent:#FF9AA6; --accent-ink:#FFFFFF; --today-ink:#FFFFFF;
-    --late:#3B3F60; --late-ink:#E2E6FB; --err:#FFC27A; --ok:#8FE0B4;
-    --tint-base:#2B171B; --thumb:rgba(255,255,255,.20); --tint:32%; --switch-off:rgba(255,220,225,.24);
-    --gloss:linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08) 52%, rgba(255,255,255,.12));
-    --gloss-edge:inset 0 1px 0 rgba(255,255,255,.26);
-    --shadow:0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.18);
-    --shadow-float:0 2px 6px rgba(0,0,0,.18), 0 16px 38px rgba(0,0,0,.32);
+    --scene:url(bg/dark-phone.jpg); --scene-wide:url(bg/dark-wide.jpg);
+    --bg:#31353B; --ink:#F6F7F7; --muted:#D2D2D3;
+    --card:linear-gradient(160deg, rgba(255,255,255,.115), rgba(255,255,255,.045) 55%, rgba(255,255,255,.075));
+    --hero:radial-gradient(90% 70% at 12% 0%, rgba(255,255,255,.13), transparent 70%), linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.035) 50%, rgba(255,255,255,.10));
+    --glass:rgba(52,53,55,.55); --sheet:rgba(48,50,53,.88); --btn:rgba(255,255,255,.11);
+    --soft:rgba(255,255,255,.065); --hover:rgba(255,255,255,.08);
+    --rim:conic-gradient(from 300deg, rgba(255,255,255,.80), rgba(255,255,255,.30) 14%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.16) 42%, rgba(255,255,255,.55) 52%, rgba(255,255,255,.16) 64%, rgba(255,255,255,.10) 80%, rgba(255,255,255,.42) 93%, rgba(255,255,255,.80));
+    --lens:inset 0 4px 6px -5px rgba(255,255,255,.36), inset 0 -5px 7px -6px rgba(255,255,255,.30);
+    --lens-hero:inset 0 0 0 5px rgba(255,255,255,.028), inset 0 7px 9px -7px rgba(255,255,255,.52), inset 0 -8px 10px -8px rgba(255,255,255,.42), inset 6px 0 9px -8px rgba(255,255,255,.30), inset -6px 0 9px -8px rgba(255,255,255,.26);
+    --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
+    --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
+    --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
+    --chip:rgba(24,25,27,.55); --tint:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+    --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
   }
 }
 :root[data-theme="light"]{color-scheme:light}
 /* Same values as the dark block above. */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#190D10; --glow-a:#8E1229; --glow-b:#4F1220; --base:#1E1013;
-  --ink:#FFF1F2; --muted:#D3B6BB;
-  --card:rgba(52,28,34,.72); --glass:rgba(66,34,41,.62); --sheet:rgba(44,23,28,.86);
-  --soft:rgba(255,255,255,.07); --hover:rgba(255,255,255,.08);
-  --line:rgba(255,220,225,.14); --rim:rgba(255,225,230,.20);
-  --accent:#FF9AA6; --accent-ink:#FFFFFF; --today-ink:#FFFFFF;
-  --late:#3B3F60; --late-ink:#E2E6FB; --err:#FFC27A; --ok:#8FE0B4;
-  --tint-base:#2B171B; --thumb:rgba(255,255,255,.20); --tint:32%; --switch-off:rgba(255,220,225,.24);
-  --gloss:linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.08) 52%, rgba(255,255,255,.12));
-  --gloss-edge:inset 0 1px 0 rgba(255,255,255,.26);
-  --shadow:0 1px 2px rgba(0,0,0,.14), 0 8px 24px rgba(0,0,0,.18);
-  --shadow-float:0 2px 6px rgba(0,0,0,.18), 0 16px 38px rgba(0,0,0,.32);
+  --scene:url(bg/dark-phone.jpg); --scene-wide:url(bg/dark-wide.jpg);
+  --bg:#31353B; --ink:#F6F7F7; --muted:#D2D2D3;
+  --card:linear-gradient(160deg, rgba(255,255,255,.115), rgba(255,255,255,.045) 55%, rgba(255,255,255,.075));
+  --hero:radial-gradient(90% 70% at 12% 0%, rgba(255,255,255,.13), transparent 70%), linear-gradient(155deg, rgba(255,255,255,.10), rgba(255,255,255,.035) 50%, rgba(255,255,255,.10));
+  --glass:rgba(52,53,55,.55); --sheet:rgba(48,50,53,.88); --btn:rgba(255,255,255,.11);
+  --soft:rgba(255,255,255,.065); --hover:rgba(255,255,255,.08);
+  --rim:conic-gradient(from 300deg, rgba(255,255,255,.80), rgba(255,255,255,.30) 14%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.16) 42%, rgba(255,255,255,.55) 52%, rgba(255,255,255,.16) 64%, rgba(255,255,255,.10) 80%, rgba(255,255,255,.42) 93%, rgba(255,255,255,.80));
+  --lens:inset 0 4px 6px -5px rgba(255,255,255,.36), inset 0 -5px 7px -6px rgba(255,255,255,.30);
+  --lens-hero:inset 0 0 0 5px rgba(255,255,255,.028), inset 0 7px 9px -7px rgba(255,255,255,.52), inset 0 -8px 10px -8px rgba(255,255,255,.42), inset 6px 0 9px -8px rgba(255,255,255,.30), inset -6px 0 9px -8px rgba(255,255,255,.26);
+  --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
+  --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
+  --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
+  --chip:rgba(24,25,27,.55); --tint:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+  --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
 }
 
 *,*::before,*::after{box-sizing:inherit}
@@ -61,29 +67,33 @@ html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);-webki
 body{margin:0;color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-/* The soft light behind the glass. A fixed layer, so it stays put while the page scrolls. */
-body::before{content:"";position:fixed;inset:-10vh 0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(58vmax 40vmax at 100% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(50vmax 44vmax at -8% 34%, var(--glow-b), transparent 70%),
-    radial-gradient(62vmax 42vmax at 6% 106%, var(--glow-a), transparent 72%),
-    radial-gradient(46vmax 40vmax at 108% 78%, var(--glow-b), transparent 70%),
-    var(--base)}
+/* The light behind the glass. A fixed layer, so it stays put while the page scrolls. */
+body::before{content:"";position:fixed;inset:-10vh 0;z-index:-1;pointer-events:none;background:var(--scene) center/cover}
+@media (min-width:721px){body::before{background-image:var(--scene-wide)}}
 .num{font-family:var(--round);font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--control);outline-offset:2px}
 
 /* Real background blur is costly, so only the few floating layers use it. Cards are just translucent.
    The values are spelled out because older Safari ignores variables in -webkit-backdrop-filter. */
-aside,.grid,dialog{-webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
+aside,.grid,dialog{-webkit-backdrop-filter:blur(28px) saturate(1.25);backdrop-filter:blur(28px) saturate(1.25)}
+
+/* A glass card. The rim is a one-pixel ring, brightest at the top left and bottom right. */
+.surface{position:relative;background:var(--card);box-shadow:var(--lens),0 8px 22px -14px var(--drop)}
+@supports (mask-composite:exclude) or (-webkit-mask-composite:xor){
+  .surface::after,.hero::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:var(--rim);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+    mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .hero::after{padding:1.4px}
+}
 
 .app{display:grid;grid-template-columns:288px minmax(0,1fr);min-height:100vh}
-aside{align-self:start;margin:20px 0 20px 20px;padding:22px 16px 18px;background:var(--glass);border:1px solid var(--rim);border-radius:28px;box-shadow:var(--shadow-float)}
+aside{align-self:start;margin:20px 0 20px 20px;padding:22px 16px 18px;background:var(--glass);border-radius:28px;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop)}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px}
 aside h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.01em}
 .hint{margin:4px 6px 16px;color:var(--muted);font-size:13px}
-.leagues{border-radius:20px;background:var(--soft);overflow:hidden}
+.leagues{border-radius:20px;background:var(--soft);box-shadow:inset 0 0 0 .5px var(--hairline);overflow:hidden}
 .lg{padding:10px 14px}
 .lg + .lg{border-top:1px solid var(--line)}
 .lg-main{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer;font-weight:600}
@@ -91,15 +101,15 @@ aside h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.01em}
 .lg.off .lg-main{color:var(--muted);font-weight:500}
 .lg.off .lg-main::before{opacity:.45}
 /* A checkbox drawn as an iOS switch. */
-.lg-main input{appearance:none;-webkit-appearance:none;order:1;margin:0 0 0 auto;flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:var(--switch-off);cursor:pointer}
-.lg-main input::before{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(70,15,28,.24)}
-.lg-main input:checked{background:linear-gradient(rgba(255,255,255,.28), transparent 55%) var(--c)}
-.lg-main input:checked::before{left:20px}
+.lg-main input{appearance:none;-webkit-appearance:none;order:1;margin:0 0 0 auto;flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:var(--switch-off);box-shadow:inset 0 0 0 .75px var(--hairline);cursor:pointer}
+.lg-main input::before{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:var(--knob);box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.lg-main input:checked{background:var(--control)}
+.lg-main input:checked::before{left:20px;background:var(--control-ink)}
 .lg-sub{display:block;margin:2px 0 0 20px;padding:4px 0;border:0;background:none;color:var(--muted);font-size:13px;text-align:left}
-button.lg-sub{color:var(--accent);font-weight:500}
+button.lg-sub{color:var(--control);font-weight:500}
 button.lg-sub::after{content:" ›"}
 label.lg-sub{display:flex;align-items:center;gap:8px;cursor:pointer}
-label.lg-sub input{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+label.lg-sub input{margin:0;width:16px;height:16px;accent-color:var(--control)}
 .source{margin:16px 6px 0;font-size:12px;color:var(--muted)}
 
 main{padding:24px 28px 40px;min-width:0}
@@ -110,78 +120,105 @@ main{padding:24px 28px 40px;min-width:0}
 .mtitle .mlabel{font-size:22px}
 .mtitle .myear{font-size:20px;color:var(--muted);margin-left:6px;font-weight:600}
 .nav{display:flex;gap:6px}
-.btn{border:1px solid var(--rim);background:var(--gloss);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:500;line-height:1.3;box-shadow:var(--gloss-edge),var(--shadow)}
+.btn{border:0;background:var(--btn);border-radius:99px;padding:9px 17px;font-size:14px;font-weight:500;line-height:1.3;box-shadow:inset 0 .75px 0 var(--edge),inset 0 0 0 .5px var(--hairline),inset 0 -5px 9px -6px var(--edge)}
 .btn:hover{filter:brightness(1.04)}
 .btn:active{transform:scale(.97)}
-.btn.icon{width:38px;padding:8px 0;font-size:18px;line-height:1}
-.btn.primary{background:var(--gloss-red);border-color:transparent;box-shadow:var(--gloss-red-edge);color:var(--accent-ink);font-weight:600}
+.btn.icon{width:38px;padding:10px 0;font-size:18px;line-height:1}
+.btn.primary{background:var(--main);box-shadow:inset 0 .75px 0 rgba(255,255,255,.45),0 8px 18px -10px var(--drop);color:var(--main-ink);font-weight:600}
 .btn svg{display:none}
 .actions{display:flex;gap:8px;align-items:center}
-.seg{display:flex;padding:3px;border:1px solid var(--rim);border-radius:99px;background:var(--soft);box-shadow:var(--shadow)}
+.seg{display:flex;padding:3px;border-radius:99px;background:var(--soft);box-shadow:inset 0 0 0 .75px var(--hairline)}
 .seg button{border:0;background:none;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:500}
-.seg button[aria-pressed="true"]{background:var(--thumb);box-shadow:0 1px 4px rgba(70,15,28,.16);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--main);color:var(--main-ink);font-weight:600}
 #leaguesBtn,#sheetDone,#scrim{display:none}   /* phone only */
 
 .status{min-height:22px;font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .status .err{color:var(--err)}
-.status button{border:0;background:none;padding:0;text-decoration:underline;color:var(--accent);font-size:13px}
+.status button{border:0;background:none;padding:0;text-decoration:underline;color:var(--control);font-size:13px}
 
 /* month grid */
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--card);border:1px solid var(--rim);border-radius:26px;overflow:hidden;box-shadow:var(--shadow-float)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--card);border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop)}
 .wd{padding:10px 10px 8px;font-size:12px;font-weight:600;color:var(--muted)}
 .cell{min-height:118px;border-top:1px solid var(--line);padding:5px 5px 7px;min-width:0}
 .cell:not(:nth-child(7n+1)){border-left:1px solid var(--line)}
 .cell.out{background:var(--soft)}
 .cell.out .d{color:var(--muted);font-weight:500}
 .d{font-size:16px;font-weight:600;line-height:26px;height:26px;padding:0 6px;margin-bottom:4px}
-.cell.today .d{display:inline-block;min-width:26px;text-align:center;color:var(--today-ink);background:var(--gloss-red);border-radius:99px}
+.cell.today .d{display:inline-block;min-width:26px;text-align:center;color:var(--accent-ink);background:var(--accent);border-radius:99px}
 .cell ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
 .ev{display:flex;gap:5px;align-items:baseline;width:100%;border:0;text-align:left;padding:3px 7px;border-radius:8px;font-size:12px;line-height:1.35;white-space:nowrap;overflow:hidden;
-  background:color-mix(in srgb, var(--c) var(--tint), var(--tint-base));color:var(--ink)}
-.ev:hover{background:color-mix(in srgb, var(--c) calc(var(--tint) + 9%), var(--tint-base))}
-.ev.hl{background:linear-gradient(rgba(255,255,255,.10), transparent 45%) var(--c);color:#fff;font-weight:700}
-.ev.hl:hover{background:color-mix(in srgb, var(--c) 86%, #000)}
+  --lc:color-mix(in oklab, var(--c) 78%, #7A7C82);background:color-mix(in srgb, var(--lc) var(--tint), var(--chip));color:var(--ink)}
+.ev:hover{background:color-mix(in srgb, var(--lc) calc(var(--tint) + 9%), var(--chip))}
+.ev.hl{--hc:color-mix(in oklab, var(--c) 78%, #26262B);background:var(--hc);color:#fff;font-weight:700}
+.ev.hl:hover{background:color-mix(in srgb, var(--hc) 86%, #000)}
 .ev .t{font-size:12.5px;font-weight:600;flex:none}
 .ev .m{overflow:hidden;text-overflow:ellipsis}
 .ic{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:400;margin-right:4px}
 .ev.late .t::before{content:"☾";font-family:system-ui,sans-serif;font-size:10px;margin-right:2px}
-.more{border:0;background:none;padding:3px 7px;font-size:12px;font-weight:500;color:var(--accent);text-align:left}
+.more{border:0;background:none;padding:3px 7px;font-size:12px;font-weight:500;color:var(--control);text-align:left}
 
-/* list view */
-.list{display:flex;flex-direction:column;gap:14px}
-.day{background:var(--card);border:1px solid var(--rim);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);scroll-margin-top:12px}
-.day h3{margin:0;font-size:14px;font-weight:500;color:var(--muted)}
-.dayhead{display:flex;align-items:baseline;gap:8px;width:100%;padding:12px 18px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.dayhead:hover{background:var(--hover)}
+/* list view: the date is a heading, the games hang on a timeline */
+.list{display:flex;flex-direction:column;gap:34px;overflow-anchor:none}   /* calendar.js keeps the place itself */
+.day{scroll-margin-top:12px}
+.day h3{margin:0;font-size:15px;font-weight:500;color:var(--muted)}
+.dayhead{display:flex;align-items:baseline;gap:10px;width:100%;padding:0 6px 14px;border:0;background:none;color:inherit;font:inherit;text-align:left}
+.dnum{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.055em;color:var(--ink)}
+.now{align-self:center;padding:2px 10px;border-radius:99px;background:var(--btn);box-shadow:inset 0 0 0 .75px var(--edge);color:var(--ink);font-size:12px;font-weight:600}
+.daycount{margin-left:auto;white-space:nowrap;font-size:13px}
 .chev{display:inline-block;margin-left:6px;transition:transform .2s ease;font-size:12px}
 .day.collapsed .chev{transform:rotate(-90deg)}
-.day.collapsed .row{display:none}
-.daycount{margin-left:auto;white-space:nowrap}
-.day h3 .dnum{font-size:27px;color:var(--ink);font-weight:700;line-height:1}
-.day.today h3{background:var(--gloss-red);color:var(--today-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.50)}
-.day.today h3 .dnum{color:inherit}
-.day.today .dayhead:hover{background:none}
-.row{position:relative;display:grid;grid-template-columns:62px 72px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:11px 18px 11px 28px}
-/* The league's colour, as in Apple's Calendar. */
-.row::before{content:"";position:absolute;left:14px;top:13px;bottom:13px;width:4px;border-radius:99px;background:var(--c)}
-.row:hover{background:var(--hover)}
-.row.hl{background:color-mix(in srgb, var(--c) var(--tint), transparent)}
-.row.hl:hover{background:color-mix(in srgb, var(--c) calc(var(--tint) + 7%), transparent)}
-.row.hl .tag{color:#fff;background:var(--c);border-radius:99px;padding:1px 9px;font-weight:600;justify-self:start}
-.row.hl .m{font-weight:700}
-.row .t{font-size:20px;font-weight:600;line-height:1;letter-spacing:-.01em}
-.row .tag{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .m{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .m small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
-.row .s{font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
-.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--late);color:var(--late-ink);margin-left:6px;vertical-align:2px}
+.day.collapsed .games,.day.collapsed .games-wrap{display:none}
+
+.tm{font-family:var(--round);font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em}
+.games{--rail:78px;position:relative;padding-left:var(--rail)}
+.games::before{content:"";position:absolute;left:62px;top:8px;bottom:20px;width:1px;background:linear-gradient(transparent, var(--line) 40px, var(--line) calc(100% - 40px), transparent)}
+.part + .part,.nowline + .part{margin-top:22px}
+.ended{padding-bottom:22px}
+.period{display:block;margin:0 0 9px 4px;font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--muted)}
+.games.folded::before{top:64px}
+.slot{position:relative}
+.slot + .slot{margin-top:10px}
+.slot > .tm{position:absolute;left:calc(-1*var(--rail));top:15px;width:50px;text-align:right;font-size:16px}
+.slot::before{content:"";position:absolute;left:-18.5px;top:23px;width:6px;height:6px;border-radius:50%;background:var(--node);box-shadow:0 0 0 4px var(--halo)}
+.box{border-radius:22px;overflow:hidden}
+.g{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:13px 18px 14px;border:0;background:none;text-align:left}
+.g:hover,.fold:hover{background-color:var(--hover)}
+.g:active{background-color:var(--hover)}
+.g + .g::before{content:"";position:absolute;top:0;left:18px;right:18px;height:.5px;background:var(--line)}
+.g.hl::after{content:"";position:absolute;left:0;top:15px;bottom:15px;width:2.5px;border-radius:0 9px 9px 0;background:var(--accent)}
+.what{min-width:0}
+.names,.meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.names{font-size:16.5px;font-weight:600;line-height:1.3;letter-spacing:-.018em}
+.names i{margin:0 .32em;font-style:normal;font-weight:400;font-size:.86em}
+.meta{margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.meta b{font-weight:600}
+.score{font:600 15px/1 var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}
+.g.past .names{color:var(--muted);font-weight:500}
+.nowline{position:relative;display:flex;align-items:center;margin:18px 0 0 calc(-1*var(--rail));font-size:12px;line-height:1}
+.games > .nowline:first-child,.fold + .ended + .nowline{margin-top:0}
+.nowline .tm{width:50px;text-align:right}
+.nowline::before{content:"";position:absolute;left:57px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--halo)}
+.nowline::after{content:"";flex:1;margin-left:28px;height:1px;background:linear-gradient(90deg, var(--accent), transparent)}
+.fold{display:flex;align-items:center;justify-content:space-between;width:calc(100% + var(--rail));margin:0 0 18px calc(-1*var(--rail));padding:13px 20px;border:0;border-radius:20px;font-size:14.5px;font-weight:600;text-align:left}
+.toggle{color:var(--muted);font-weight:500;font-size:13px}
+
+/* the next game */
+.hero{position:relative;display:block;width:100%;margin:0 0 24px;padding:20px 22px;border:0;border-radius:30px;text-align:left;overflow:hidden;
+  background:var(--hero);box-shadow:var(--lens-hero),0 22px 44px -24px var(--drop);
+  -webkit-backdrop-filter:blur(14px) saturate(1.12);backdrop-filter:blur(14px) saturate(1.12)}
+.hero .k,.hero .f{display:flex;justify-content:space-between;gap:14px;font-size:13px}
+.hero .k{margin-bottom:16px;font-weight:500}
+.hero .name{display:block;font-size:27px;font-weight:600;line-height:1.16;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .f{align-items:flex-end;margin-top:20px}
+.hero .f .tm{font-size:34px;line-height:.95;letter-spacing:-.045em}
+.where{min-width:0;text-align:right;line-height:1.35}
 
 .ver{margin-top:28px;text-align:right;font-size:12px;color:var(--muted)}
-.empty{background:var(--card);border:1px solid var(--rim);border-radius:26px;padding:44px 24px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.empty{background:var(--card);border-radius:26px;padding:44px 24px;text-align:center;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop)}
 
 /* dialogs */
-dialog{border:1px solid var(--rim);padding:0;border-radius:30px;background:var(--sheet);color:var(--ink);width:min(440px,calc(100vw - 32px));max-height:min(80vh,640px);box-shadow:var(--shadow-float)}
-dialog::backdrop,#scrim{background:rgba(48,14,22,.32)}
+dialog{border:0;padding:0;border-radius:30px;background:var(--sheet);color:var(--ink);width:min(440px,calc(100vw - 32px));max-height:min(80vh,640px);box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop)}
+dialog::backdrop,#scrim{background:rgba(14,16,20,.42)}
 dialog[open]{animation:rise .24s cubic-bezier(.2,.8,.3,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .dlg{padding:24px 22px 18px;display:flex;flex-direction:column;gap:10px;max-height:min(80vh,640px)}
@@ -192,16 +229,18 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.8,.3,1)}
 .dlg .when .num{font-size:32px;font-weight:700;margin-right:8px;letter-spacing:-.02em}
 .muted{color:var(--muted);font-size:13px;margin:0}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--btn);box-shadow:inset 0 0 0 .5px var(--hairline);margin-left:6px;vertical-align:2px}
 a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
 a.btn.primary{color:var(--accent-ink)}
 .search,.suburl,textarea.cfg{border:1px solid var(--line);background:var(--soft);color:var(--ink)}
 .search{width:100%;padding:10px 16px;border-radius:99px}
+.search::placeholder{color:var(--muted);opacity:1}
 .teamlist{overflow:auto;border-radius:18px;background:var(--soft);min-height:120px;flex:1}
 .teamlist label{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
 .teamlist label:last-child{border-bottom:0}
-.teamlist input{margin:0;width:18px;height:18px;accent-color:var(--accent)}
+.teamlist input{margin:0;width:18px;height:18px;accent-color:var(--control)}
 .teamlist .ab{margin-left:auto;color:var(--muted);font-size:13px}
-.daylist{overflow:auto;margin:0 -22px;border-bottom:1px solid var(--line)}
+.daylist{overflow:auto;margin:0 -10px;padding:4px 10px 12px}
 #subBody{overflow:auto}
 #subBody h4{margin:8px 0 0;font-size:15px}
 .subrow{display:flex;gap:6px;align-items:stretch;margin:8px 0}
@@ -224,11 +263,12 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   main{padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 104px)}
   .seg{display:none}
   .bar{display:contents}   /* so that .month can stick for the whole page */
-  .month,.actions{border:1px solid var(--rim);background:var(--glass);box-shadow:var(--shadow-float);
-    -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+  .month,.actions{background:var(--glass);box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 12px 28px -14px var(--drop);
+    -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25)}
   /* Fades the page out behind the month bar and the phone's status bar. */
-  main::before{content:"";position:fixed;z-index:1;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 52px);pointer-events:none;
-    background:linear-gradient(color-mix(in srgb, var(--glow-a) 32%, var(--base)) 30%, transparent)}
+  main::before{content:"";position:fixed;z-index:1;inset:-10vh 0;pointer-events:none;
+    --fade:linear-gradient(#000 calc(env(safe-area-inset-top,0px) + 10vh + 18px), transparent calc(env(safe-area-inset-top,0px) + 10vh + 54px));
+    background:var(--scene) center/cover;-webkit-mask:var(--fade);mask:var(--fade)}
   .month{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;justify-content:space-between;margin-bottom:12px;padding:8px 8px 8px 20px;border-radius:99px}
   .mtitle .mnum{font-size:30px}
   .mtitle .mlabel{font-size:18px}
@@ -238,7 +278,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .actions{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(400px,calc(100vw - 28px));gap:0;padding:5px;border-radius:99px}
   .actions .btn{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 6px;border:0;background:none;box-shadow:none;color:var(--ink);font-size:11.5px;font-weight:600;white-space:nowrap}
   .actions .btn:hover,.actions .btn:active{background:var(--hover);filter:none}
-  .btn svg{display:block;width:24px;height:24px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .btn svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .status{padding:0 6px}
 
   aside{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);margin:0;padding:0 14px 18px;max-height:min(80vh,680px);overflow:auto;overscroll-behavior:contain;background:var(--sheet);border-radius:32px;
@@ -246,6 +286,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .sheet-open aside{visibility:visible;transform:none;transition:transform .32s cubic-bezier(.2,.8,.25,1)}
   .sheet-head{padding:20px 6px 4px}
   .hint{margin-top:2px}
+  .grid-hint{display:none}   /* the list has no moon marks */
   #sheetDone{display:block}
   #leaguesBtn{display:flex}
   #scrim{display:block;position:fixed;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
@@ -253,20 +294,17 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   html.sheet-open{overflow:hidden}
   .lg{padding:11px 14px}
   .search{font-size:16px}   /* smaller text makes iOS zoom in on focus */
-
-  .row{grid-template-columns:62px minmax(0,1fr) auto}
-  .row .tag{display:none}
 }
 
 /* Solid surfaces where the glass is unwanted or not supported. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  :root{--card:var(--tint-base)!important;--glass:var(--tint-base)!important;--sheet:var(--tint-base)!important}
+  :root{--glass:var(--solid)!important;--sheet:var(--solid)!important}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  :root{--card:var(--tint-base)!important;--glass:var(--tint-base)!important;--sheet:var(--tint-base)!important;--soft:color-mix(in srgb, var(--ink) 5%, var(--tint-base))!important;--rim:var(--line)!important}
-  aside,.grid,dialog,.month,.actions{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  :root{--card:var(--solid)!important;--hero:var(--solid)!important;--glass:var(--solid)!important;--sheet:var(--solid)!important;--chip:var(--solid)!important;--soft:color-mix(in srgb, var(--ink) 5%, var(--solid))!important;--btn:color-mix(in srgb, var(--ink) 9%, var(--solid))!important}
+  aside,.grid,dialog,.hero,.month,.actions{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 @media (prefers-contrast:more){
-  :root{--muted:var(--ink)!important;--line:color-mix(in srgb, var(--ink) 45%, transparent)!important}
+  :root{--muted:var(--ink)!important;--line:color-mix(in srgb, var(--ink) 45%, transparent)!important;--hairline:var(--line)!important}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

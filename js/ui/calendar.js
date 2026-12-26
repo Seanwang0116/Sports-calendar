@@ -4,11 +4,13 @@ import {visibleEvents} from '../data/schedule.js';
 import {app, state} from '../state.js';
 import {$, addDays, dayKey, gridRange, narrowMQ, sameDay} from '../utils.js';
 import {openDay} from './day-dialog.js';
+import {dayList, todayList} from './day-list.js';
 import {evButton, isHl} from './event-button.js';
 import {renderStatus} from './status.js';
 
 const collapsedDays = new Set();   // days the user collapsed by hand
 const expandedDays = new Set();    // past days the user expanded by hand
+let todayBlock = null;             // the part of the list that follows the clock: {sec, key, update}
 
 function currentView(){ return narrowMQ.matches ? 'list' : state.view; }
 
@@ -18,6 +20,7 @@ export function render(){
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
 
   const cal = $('#calendar');
+  todayBlock = null;
   const vis = visibleEvents();
   const inMonth = vis.filter(e => e.date.getMonth()===m && e.date.getFullYear()===y);
   renderStatus(inMonth.length);
@@ -50,7 +53,7 @@ function renderGrid(cal, byDay){
     const hl = list.filter(isHl).slice(0, room);
     const rest = list.filter(e => !isHl(e)).slice(0, room - hl.length);
     const shown = [...hl, ...rest].sort((a,b) => a.date - b.date);
-    shown.forEach(e => { const li = document.createElement('li'); li.append(evButton(e,'ev')); ul.append(li); });
+    shown.forEach(e => { const li = document.createElement('li'); li.append(evButton(e)); ul.append(li); });
     cell.append(ul);
     if(list.length > MAX){
       const more = document.createElement('button'); more.className = 'more';
@@ -83,14 +86,18 @@ function renderList(cal, byDay, count){
     const past = d < todayStart;   // before today, not including today
     const closed = past ? !expandedDays.has(k) : collapsedDays.has(k);
     sec.className = 'day' + (sameDay(d,today) ? ' today' : '') + (closed ? ' collapsed' : '');
-    sec.innerHTML = `<h3><button class="dayhead" aria-expanded="${!closed}"><span class="num dnum">${d.getDate()}</span><span>${d.getMonth()+1} 月・週${WD[d.getDay()]}</span><span class="daycount">${list.length} 場<span class="chev" aria-hidden="true">▾</span></span></button></h3>`;
+    sec.innerHTML = `<h3><button class="dayhead" aria-expanded="${!closed}"><span class="num dnum">${d.getDate()}</span><span>週${WD[d.getDay()]}</span>${sameDay(d,today) ? '<span class="now">今天</span>' : ''}<span class="daycount">${list.length} 場<span class="chev" aria-hidden="true">▾</span></span></button></h3>`;
     sec.querySelector('.dayhead').onclick = ev => {
       const nowClosed = sec.classList.toggle('collapsed');
       if(past){ nowClosed ? expandedDays.delete(k) : expandedDays.add(k); }
       else { nowClosed ? collapsedDays.add(k) : collapsedDays.delete(k); }
       ev.currentTarget.setAttribute('aria-expanded', String(!nowClosed));
     };
-    list.forEach(e => sec.append(evButton(e,'row')));
+    if(sameDay(d,today)){
+      const {wrap: block, update} = todayList(list);
+      sec.append(block);
+      todayBlock = {sec, key: k, update};
+    }else sec.append(dayList(list));
     wrap.append(sec);
     if(!past && !firstUpcoming) firstUpcoming = sec;
   }
@@ -101,3 +108,20 @@ function renderList(cal, byDay, count){
     if(firstUpcoming) firstUpcoming.scrollIntoView({block:'start'});
   }
 }
+
+// Moves the list on to the current time. Whatever is on screen stays where it is.
+function followClock(){
+  if(!todayBlock || document.hidden) return;
+  if(todayBlock.key !== dayKey(new Date())){ render(); return; }
+  const {sec, update} = todayBlock;
+  const before = sec.getBoundingClientRect().bottom;
+  update();
+  if(before < 0) scrollBy(0, sec.getBoundingClientRect().bottom - before);
+}
+
+function tick(){
+  followClock();
+  setTimeout(tick, 60000 - Date.now() % 60000 + 50);   // just after the next full minute
+}
+tick();
+document.addEventListener('visibilitychange', followClock);
