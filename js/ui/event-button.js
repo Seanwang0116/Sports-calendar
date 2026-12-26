@@ -4,7 +4,7 @@ import {state} from '../state.js';
 import {esc, hm, isLate} from '../utils.js';
 import {openEvent} from './event-dialog.js';
 
-export const isHl = e => LG[e.lg].kind === 'race' && !!state[e.lg + 'Highlight'];
+export const isHl = e => !!LG[e.lg].highlight && !!state[e.lg + 'Highlight'];
 
 export function evButton(e){
   const lg = LG[e.lg];

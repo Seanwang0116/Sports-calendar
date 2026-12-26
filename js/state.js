@@ -3,7 +3,7 @@ import {STORE} from './config.js';
 function defaultState(){
   return {
     enabled:{nba:true, mlb:true, f1:true, motogp:true, epl:true, laliga:true},
-    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, view:'grid'
+    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, uclHighlight:true, view:'grid'
   };
 }
 

@@ -1,5 +1,5 @@
 // The month, as a grid or a list.
-import {LEAGUES, WD} from '../config.js';
+import {LEAGUES, LG, WD} from '../config.js';
 import {visibleEvents} from '../data/schedule.js';
 import {app, state} from '../state.js';
 import {$, addDays, dayKey, gridRange, narrowMQ, sameDay} from '../utils.js';
@@ -50,7 +50,9 @@ function renderGrid(cal, byDay){
     const ul = document.createElement('ul');
     const MAX = 4;
     const room = list.length > MAX ? MAX-1 : MAX;
-    const hl = list.filter(isHl).slice(0, room);
+    // Races first: a Champions League day has enough games to fill the cell.
+    const isRace = e => LG[e.lg].kind === 'race';
+    const hl = list.filter(isHl).sort((a,b) => isRace(b) - isRace(a)).slice(0, room);
     const rest = list.filter(e => !isHl(e)).slice(0, room - hl.length);
     const shown = [...hl, ...rest].sort((a,b) => a.date - b.date);
     shown.forEach(e => { const li = document.createElement('li'); li.append(evButton(e)); ul.append(li); });

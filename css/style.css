@@ -222,10 +222,12 @@ main{padding:24px 28px 40px;min-width:0}
 .hero .f .tm{font-size:34px;line-height:.95;letter-spacing:-.045em}
 .where{min-width:0;text-align:right;line-height:1.35}
 
-/* Stained glass for the races: one colour per series, lit from the top right corner,
+/* Stained glass for highlighted leagues: one colour each, lit from the top right corner,
    clearer towards the right (--near to --far) where there is little text. */
 [data-lg=f1]{--hue:#C8372F}
 [data-lg=motogp]{--hue:#2F78C8}
+[data-lg=ucl]{--hue:#6B52A6}
+.stained .names i{opacity:.8}
 .stained,.ev.hl{--lit:color-mix(in oklab, var(--hue) 78%, #5B4A48);--deep:color-mix(in oklab, var(--hue) var(--stain), #1B1C20)}
 .ev.hl{--stain:30%}
 .stained{color:#fff;--ink:#fff;--muted:rgba(255,255,255,.86);--hover:rgba(255,255,255,.06);--line:rgba(255,255,255,.20);

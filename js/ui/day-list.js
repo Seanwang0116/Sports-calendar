@@ -57,7 +57,7 @@ function raceButton(e, over){
 }
 
 function gameButton(e, over){
-  if(isHl(e)) return raceButton(e, over);
+  if(isHl(e) && LG[e.lg].kind === 'race') return raceButton(e, over);
   const [a, b] = names(e);
   const where = e.allDay ? '場次時間尚未公布' : e.venue;
   const x = el('button', 'g' + (over ? ' past' : ''),
@@ -69,7 +69,7 @@ function gameButton(e, over){
 }
 
 // Adds the games to `box`: one section per part of the day, one card per start time, and
-// highlighted races on a card of their own. Those in `ended` are dimmed.
+// each highlighted league on a card of its own. Those in `ended` are dimmed.
 function addGames(box, list, ended=[]){
   let part = null, cards = {}, time = null;
   for(const e of list){
@@ -80,15 +80,15 @@ function addGames(box, list, ended=[]){
       box.append(part);
     }
     if(t !== time){ time = t; cards = {}; }
-    const race = isHl(e) ? e.lg : '';
-    if(!cards[race]){
+    const hl = isHl(e) ? e.lg : '';
+    if(!cards[hl]){
       const first = !Object.keys(cards).length;
       const slot = el('div', 'slot' + (first ? '' : ' same'), first ? `<span class="tm">${t}</span>` : '');
-      cards[race] = el('div', 'box surface' + (race ? ' stained' : ''));
-      if(race) slot.dataset.lg = cards[race].dataset.lg = race;
-      slot.append(cards[race]); part.append(slot);
+      cards[hl] = el('div', 'box surface' + (hl ? ' stained' : ''));
+      if(hl) slot.dataset.lg = cards[hl].dataset.lg = hl;
+      slot.append(cards[hl]); part.append(slot);
     }
-    cards[race].append(gameButton(e, ended.includes(e)));
+    cards[hl].append(gameButton(e, ended.includes(e)));
   }
 }
 

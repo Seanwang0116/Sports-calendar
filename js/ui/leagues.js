@@ -23,10 +23,7 @@ export function renderLeagues(){
         const l = document.createElement('label'); l.className = 'lg-sub';
         l.innerHTML = `<input type="checkbox" ${state[lg.key + 'Main']?'checked':''}>只看排位、衝刺與正賽`;
         l.querySelector('input').onchange = e => { state[lg.key + 'Main'] = e.target.checked; saveState(); render(); };
-        const h = document.createElement('label'); h.className = 'lg-sub';
-        h.innerHTML = `<input type="checkbox" ${state[lg.key + 'Highlight']?'checked':''}>在日曆上醒目顯示`;
-        h.querySelector('input').onchange = e => { state[lg.key + 'Highlight'] = e.target.checked; saveState(); render(); };
-        div.append(l, h);
+        div.append(l);
       }else{
         const b = document.createElement('button'); b.className = 'lg-sub';
         const n = (state.teams[lg.key] || []).length;
@@ -34,6 +31,12 @@ export function renderLeagues(){
         b.textContent = n ? (n <= 2 && names.length ? names.join('、') : `已選 ${n} 隊`) : '全部球隊 · 選球隊';
         b.onclick = () => openTeams(lg);
         div.append(b);
+      }
+      if(lg.highlight){
+        const h = document.createElement('label'); h.className = 'lg-sub';
+        h.innerHTML = `<input type="checkbox" ${state[lg.key + 'Highlight']?'checked':''}>在日曆上醒目顯示`;
+        h.querySelector('input').onchange = e => { state[lg.key + 'Highlight'] = e.target.checked; saveState(); render(); };
+        div.append(h);
       }
     }
     box.append(div);
