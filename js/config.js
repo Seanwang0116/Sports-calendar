@@ -5,7 +5,7 @@ export const LEAGUES = [
   {key:'mlb', icon:'⚾',    name:'MLB',     sport:'baseball',   league:'mlb',            color:'#2F62B3', dur:180, kind:'us'},
   {key:'f1', icon:'🏁',     name:'F1',      sport:'racing',     league:'f1',             color:'#D7263D', dur:120, kind:'race'},
   // ESPN has no MotoGP; the data comes only from calendar/data/motogp.json (localOnly).
-  {key:'motogp', icon:'🏍️', name:'MotoGP',  color:'#C2268B', dur:60, kind:'race', localOnly:true},
+  {key:'motogp', icon:'🏍️', name:'MotoGP',  color:'#2F78C8', dur:60, kind:'race', localOnly:true},
   {key:'epl', icon:'⚽',    name:'英超',     sport:'soccer',     league:'eng.1',          color:'#7446AE', dur:120, kind:'soccer'},
   {key:'laliga', icon:'⚽', name:'西甲',     sport:'soccer',     league:'esp.1',          color:'#C98A06', dur:120, kind:'soccer'},
   {key:'ucl', icon:'⚽',    name:'歐冠',     sport:'soccer',     league:'uefa.champions', color:'#1F7A8C', dur:120, kind:'soccer'},
@@ -18,7 +18,7 @@ export const LEAGUES = [
 export const LG = Object.fromEntries(LEAGUES.map(l=>[l.key,l]));
 export const API = 'https://site.api.espn.com/apis/site/v2/sports';
 export const STORE = 'my-sports-calendar-v1';
-export const APP_VERSION = '1.5';
+export const APP_VERSION = '1.6';
 export const APP_DATE = '2026-12-27';
 
 // Same-origin copy of the ESPN data, written by build_ics.py. The iOS home-screen app

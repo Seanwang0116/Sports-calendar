@@ -45,10 +45,22 @@ function sortToday(list, now){
   };
 }
 
+// A highlighted race: the series and session, then the race in large type.
+function raceButton(e, over){
+  const [race, session] = names(e);
+  const where = e.allDay ? '場次時間尚未公布' : e.venue;
+  const x = el('button', 'g race' + (e.list === '正賽' ? ' main' : '') + (over ? ' past' : ''),
+    `<span class="series"><b>${esc(LG[e.lg].name)}</b>${esc(e.allDay ? '週末' : session || '')}${e.note ? `<span class="score">${esc(e.note)}</span>` : ''}</span>`
+    + `<span class="names">${esc(race)}</span>${where ? `<span class="meta">${esc(where)}</span>` : ''}`);
+  x.onclick = () => openEvent(e);
+  return x;
+}
+
 function gameButton(e, over){
+  if(isHl(e)) return raceButton(e, over);
   const [a, b] = names(e);
   const where = e.allDay ? '場次時間尚未公布' : e.venue;
-  const x = el('button', 'g' + (isHl(e) ? ' hl' : '') + (over ? ' past' : ''),
+  const x = el('button', 'g' + (over ? ' past' : ''),
     `<span class="what"><span class="names">${esc(a)}${b ? `<i>${e.teams ? '@' : '·'}</i>${esc(b)}` : ''}</span>`
     + `<span class="meta"><b>${esc(LG[e.lg].name)}</b>${where ? ' · ' + esc(where) : ''}</span></span>`
     + (e.note ? `<span class="score">${esc(e.note)}</span>` : ''));
@@ -56,9 +68,10 @@ function gameButton(e, over){
   return x;
 }
 
-// Adds the games to `box`: one section per part of the day, one card per start time. Those in `ended` are dimmed.
+// Adds the games to `box`: one section per part of the day, one card per start time, and
+// highlighted races on a card of their own. Those in `ended` are dimmed.
 function addGames(box, list, ended=[]){
-  let part = null, card = null, time = null;
+  let part = null, cards = {}, time = null;
   for(const e of list){
     const p = partOf(e), t = e.allDay ? '' : hm(e.date);
     if(part?.dataset.part !== p){
@@ -66,13 +79,16 @@ function addGames(box, list, ended=[]){
       part.dataset.part = p; time = null;
       box.append(part);
     }
-    if(t !== time){
-      time = t;
-      const slot = el('div', 'slot', `<span class="tm">${t}</span>`);
-      card = el('div', 'box surface');
-      slot.append(card); part.append(slot);
+    if(t !== time){ time = t; cards = {}; }
+    const race = isHl(e) ? e.lg : '';
+    if(!cards[race]){
+      const first = !Object.keys(cards).length;
+      const slot = el('div', 'slot' + (first ? '' : ' same'), first ? `<span class="tm">${t}</span>` : '');
+      cards[race] = el('div', 'box surface' + (race ? ' stained' : ''));
+      if(race) slot.dataset.lg = cards[race].dataset.lg = race;
+      slot.append(cards[race]); part.append(slot);
     }
-    card.append(gameButton(e, ended.includes(e)));
+    cards[race].append(gameButton(e, ended.includes(e)));
   }
 }
 
@@ -83,10 +99,11 @@ function countdown(e, now){
 }
 
 function nextCard(e, now){
-  const x = el('button', 'hero',
+  const x = el('button', 'hero' + (isHl(e) ? ' stained' : ''),
     `<span class="k"><span>下一場</span><span class="count">${countdown(e, now)}</span></span>`
     + names(e).map(n => `<span class="name">${esc(n)}</span>`).join('')
     + `<span class="f"><span class="tm">${hm(e.date)}</span><span class="where">${esc(LG[e.lg].name)}${e.venue ? '<br>' + esc(e.venue) : ''}</span></span>`);
+  x.dataset.lg = e.lg;
   x.onclick = () => openEvent(e);
   return x;
 }

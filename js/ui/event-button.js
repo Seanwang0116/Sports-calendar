@@ -12,6 +12,7 @@ export function evButton(e){
   b.style.setProperty('--c', lg.color);
   b.className = 'ev' + (!e.allDay && isLate(e.date) ? ' late' : '') + (isHl(e) ? ' hl' : '');
   b.innerHTML = `${e.allDay ? '' : `<span class="t num">${hm(e.date)}</span>`}<span class="m"><span class="ic">${lg.icon}</span>${esc(e.grid)}</span>`;
+  b.dataset.lg = e.lg;
   b.title = `${lg.name}｜${e.title}`;
   b.onclick = () => openEvent(e);
   return b;

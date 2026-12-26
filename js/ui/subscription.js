@@ -25,7 +25,7 @@ export async function openSub(){
   const hosted = /^https?:$/.test(location.protocol);
   const cfgText = JSON.stringify(buildConfig(), null, 2);
   body.innerHTML = `
-    <h3>日曆訂閱</h3>
+    <h3 tabindex="-1" autofocus>日曆訂閱</h3>
     <div id="subInfo"><p class="muted">${hosted ? '檢查訂閱日曆中…' : '用 GitHub Pages 的網址開啟這個頁面後，這裡會顯示你的訂閱網址。'}</p></div>
     <h4>讓訂閱日曆跟目前的勾選一致</h4>
     <p class="muted">訂閱日曆的內容由 GitHub 上的 calendar-config.json 決定。複製下面的設定，到 GitHub 打開那個檔案，用它取代全部內容後儲存，幾分鐘後訂閱日曆就會更新。</p>
