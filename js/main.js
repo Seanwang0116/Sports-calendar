@@ -4,6 +4,7 @@ import {loadSchedule, resetSchedule} from './data/schedule.js';
 import {exportIcs} from './export-ics.js';
 import {app, saveState, state} from './state.js';
 import {render} from './ui/calendar.js';
+import {initLeagueSheet} from './ui/league-sheet.js';
 import {initLeagues, renderLeagues} from './ui/leagues.js';
 import {initStatus, setStatus} from './ui/status.js';
 import {openSub} from './ui/subscription.js';
@@ -27,6 +28,7 @@ function showToday(){
 
 initStatus({onReload: () => { resetSchedule(); load(); }});
 initLeagues({load, render});
+initLeagueSheet();
 initTeamPicker({onChange: () => { renderLeagues(); render(); }});
 
 $('#prevBtn').onclick = () => moveMonth(-1);

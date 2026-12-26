@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>我的賽程日曆</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FFD5D8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3A0F19" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="app">
-  <aside>
-    <h1>我的賽程日曆</h1>
+  <aside id="leagueSheet">
+    <div class="sheet-head">
+      <h1>我的賽程日曆</h1>
+      <button class="btn primary" id="sheetDone">完成</button>
+    </div>
     <p class="hint">勾選想看的聯賽，比賽時間會自動換成你電腦的當地時間。☾ 表示凌晨開打。</p>
     <div class="leagues" id="leagueList"></div>
     <p class="source">賽程資料來自 ESPN 公開 API（MotoGP 來自 motogp.com），由 GitHub 每 2 小時整理一次；能連到 ESPN 時，近幾天的比分會即時更新。</p>
@@ -32,8 +34,9 @@
           <button data-view="grid">月曆</button>
           <button data-view="list">清單</button>
         </div>
-        <button class="btn" id="subBtn">日曆訂閱</button>
-        <button class="btn primary" id="exportBtn">匯出本月 .ics</button>
+        <button class="btn" id="leaguesBtn" aria-controls="leagueSheet" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>聯賽</button>
+        <button class="btn" id="subBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3.5"/><path d="M4 10.5h16M8.5 3.5v4m7-4v4"/></svg>日曆訂閱</button>
+        <button class="btn primary" id="exportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V3.5m-4 4 4-4 4 4M7 11H6.5a2.5 2.5 0 0 0-2.5 2.5v4.5a2.5 2.5 0 0 0 2.5 2.5h11a2.5 2.5 0 0 0 2.5-2.5v-4.5a2.5 2.5 0 0 0-2.5-2.5H17"/></svg>匯出本月 .ics</button>
       </div>
     </div>
     <div class="status" id="status" aria-live="polite"></div>
@@ -42,6 +45,7 @@
   </main>
 </div>
 
+<div id="scrim"></div>
 <dialog id="subDlg"><div class="dlg" id="subBody"></div></dialog>
 <dialog id="evDlg"><div class="dlg" id="evBody"></div></dialog>
 <dialog id="dayDlg"><div class="dlg" id="dayBody"></div></dialog>
