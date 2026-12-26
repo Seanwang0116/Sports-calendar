@@ -18,7 +18,7 @@ export const LEAGUES = [
 export const LG = Object.fromEntries(LEAGUES.map(l=>[l.key,l]));
 export const API = 'https://site.api.espn.com/apis/site/v2/sports';
 export const STORE = 'my-sports-calendar-v1';
-export const APP_VERSION = '1.7';
+export const APP_VERSION = '1.8';
 export const APP_DATE = '2026-12-27';
 
 // Same-origin copy of the ESPN data, written by build_ics.py. The iOS home-screen app

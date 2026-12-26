@@ -20,7 +20,7 @@
   --drop:rgba(40,46,66,.34); --node:#797A7C; --halo:rgba(255,255,255,.6);
   /* amber marks the time; switches and links use the control colour */
   --accent:#7F5D35; --accent-ink:#FFFFFF; --control:#3F4145; --control-ink:#FFFFFF; --main:linear-gradient(#4A4B4F, #2C2D30); --main-ink:#FFFFFF;
-  --chip:rgba(255,255,255,.72); --tint:15%; --switch-off:rgba(110,114,124,.30); --knob:#FFFFFF;
+  --chip:rgba(255,255,255,.72); --tint:15%; --stain:46%; --near:81%; --far:65%; --switch-off:rgba(110,114,124,.30); --knob:#FFFFFF;
   --err:#9C2A1E; --ok:#1B6B45; --solid:#F4F5F6;
 }
 @media (prefers-color-scheme: dark){
@@ -37,7 +37,7 @@
     --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
     --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
     --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
-    --chip:rgba(24,25,27,.55); --tint:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+    --chip:rgba(24,25,27,.55); --tint:30%; --stain:44%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
     --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
   }
 }
@@ -57,7 +57,7 @@
   --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
   --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
   --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
-  --chip:rgba(24,25,27,.55); --tint:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+  --chip:rgba(24,25,27,.55); --tint:30%; --stain:44%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
   --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
 }
 
@@ -221,13 +221,15 @@ main{padding:24px 28px 40px;min-width:0}
 .hero .f .tm{font-size:34px;line-height:.95;letter-spacing:-.045em}
 .where{min-width:0;text-align:right;line-height:1.35}
 
-/* Stained glass for the races: one colour per series, lit from the top right corner. */
+/* Stained glass for the races: one colour per series, lit from the top right corner,
+   clearer towards the right (--near to --far) where there is little text. */
 [data-lg=f1]{--hue:#C8372F}
 [data-lg=motogp]{--hue:#2F78C8}
-.stained,.ev.hl{--lit:color-mix(in oklab, var(--hue) 78%, #5B4A48);--deep:color-mix(in oklab, var(--hue) 30%, #1B1C20)}
+.stained,.ev.hl{--lit:color-mix(in oklab, var(--hue) 78%, #5B4A48);--deep:color-mix(in oklab, var(--hue) var(--stain), #1B1C20)}
+.ev.hl{--stain:30%}
 .stained{color:#fff;--ink:#fff;--muted:rgba(255,255,255,.86);--hover:rgba(255,255,255,.06);--line:rgba(255,255,255,.20);
   --rim:conic-gradient(from 300deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 14%, rgba(255,255,255,.12) 30%, color-mix(in srgb, var(--lit) 60%, white) 42%, rgba(255,255,255,.85) 52%, rgba(255,255,255,.18) 64%, rgba(255,255,255,.12) 80%, rgba(255,255,255,.5) 93%, rgba(255,255,255,.95));
-  background:radial-gradient(70% 85% at 100% 0%, color-mix(in srgb, var(--lit) 88%, transparent), transparent 72%),radial-gradient(60% 70% at 0% 108%, color-mix(in srgb, var(--lit) 62%, transparent), transparent 74%),linear-gradient(165deg, color-mix(in srgb, var(--deep) 86%, transparent), color-mix(in srgb, var(--deep) 94%, #000));
+  background:radial-gradient(70% 85% at 100% 0%, color-mix(in srgb, var(--lit) 76%, transparent), transparent 72%),radial-gradient(60% 70% at 0% 108%, color-mix(in srgb, var(--lit) 56%, transparent), transparent 74%),linear-gradient(115deg, color-mix(in srgb, var(--deep) var(--near), transparent) 25%, color-mix(in srgb, var(--deep) var(--far), transparent) 85%);
   box-shadow:inset 0 0 0 5px rgba(255,255,255,.035),inset 0 8px 10px -7px rgba(255,255,255,.55),inset 0 -10px 14px -9px color-mix(in srgb, var(--lit) 55%, white),inset -7px 0 11px -8px rgba(255,255,255,.35),0 16px 32px -18px color-mix(in srgb, var(--hue) 55%, #000)}
 
 .ver{margin-top:28px;text-align:right;font-size:12px;color:var(--muted)}
