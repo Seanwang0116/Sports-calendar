@@ -1,0 +1,35 @@
+// The status line above the calendar.
+import {app} from '../state.js';
+import {$} from '../utils.js';
+import {diagnose, inFrame} from './diagnose.js';
+
+let onReload = () => {};
+export function initStatus(actions){ ({onReload} = actions); }
+
+export function setStatus(msg){
+  const el = $('#status');
+  el.textContent = '';
+  if(msg){ const s = document.createElement('span'); s.textContent = msg; el.append(s); }
+}
+
+export function renderStatus(count){
+  const el = $('#status'); el.textContent = '';
+  const s = document.createElement('span');
+  s.textContent = `本月 ${count} 場`;
+  el.append(s);
+  if(app.failed.length){
+    const e = document.createElement('span'); e.className = 'err';
+    if(app.blocked && inFrame){
+      e.textContent = '目前是在預覽視窗裡開啟，預覽環境不允許連到 ESPN。請直接用瀏覽器開啟網站網址。';
+    }else if(app.blocked){
+      e.textContent = '瀏覽器連不到 ESPN，可能被廣告攔截外掛、防火牆或公司網路擋住。可以先關掉攔截外掛，或直接在網址列開啟 https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard 測試。';
+    }else{
+      e.textContent = `${app.failed.join('、')} 載入失敗，請確認網路連線。`;
+    }
+    const b = document.createElement('button'); b.textContent = '重新載入';
+    b.onclick = onReload;
+    const d = document.createElement('button'); d.textContent = '診斷連線';
+    d.onclick = diagnose;
+    el.append(e, b, d);
+  }
+}

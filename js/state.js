@@ -1,0 +1,28 @@
+import {STORE} from './config.js';
+
+function defaultState(){
+  return {
+    enabled:{nba:true, mlb:true, f1:true, motogp:true, epl:true, laliga:true},
+    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, view:'grid'
+  };
+}
+
+function loadState(){
+  try{ const raw = localStorage.getItem(STORE); if(raw) return Object.assign(defaultState(), JSON.parse(raw)); }catch(e){}
+  return defaultState();
+}
+
+export function saveState(){ try{ localStorage.setItem(STORE, JSON.stringify(state)); }catch(e){} }
+
+// What the user chose; kept in localStorage.
+export const state = loadState();
+
+const today = new Date();
+// What the page is showing now; shared by the data and UI modules, not saved.
+export const app = {
+  cursor: new Date(today.getFullYear(), today.getMonth(), 1),   // first day of the month on screen
+  events: [],
+  failed: [],            // one message per league that did not load
+  blocked: false,        // every request was refused, so the network is the likely cause
+  scrollToToday: true,   // jump to today once, on open or when tapping 本月
+};

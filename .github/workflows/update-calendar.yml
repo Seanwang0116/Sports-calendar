@@ -25,7 +25,7 @@ jobs:
       - name: 產生網站與日曆檔
         run: |
           mkdir -p _site/calendar
-          cp index.html _site/
+          cp -r index.html css js _site/
           python3 build_ics.py --config calendar-config.json --out _site/calendar
       - uses: actions/upload-pages-artifact@v5
         with:
