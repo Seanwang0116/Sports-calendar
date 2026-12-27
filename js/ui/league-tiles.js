@@ -173,11 +173,25 @@ function press(e){
   sort.timer = setTimeout(lift, HOLD);
 }
 
+// A tick under the finger. iPhones have no vibration API; up to iOS 26.4 they tick when a switch
+// is flipped through its label, and later versions give web pages no way to do it.
+function buzz(){
+  if(navigator.vibrate){ navigator.vibrate(12); return; }
+  if(!('switch' in HTMLInputElement.prototype)) return;
+  const label = document.createElement('label');
+  label.style.display = 'none';
+  label.innerHTML = '<input type="checkbox" switch>';
+  document.head.append(label);
+  label.click();
+  label.remove();
+}
+
 function lift(){
   if(!yieldTouch()) return endPress();   // the pages are already moving
   const {tile} = sort, box = grid.getBoundingClientRect();
   tile.classList.remove('press');
   tile.classList.add('held');
+  buzz();
   Object.assign(sort, {
     phase:'dragging', redraw:false, start:[...grid.children],
     slots:[...grid.children].map(x => ({x:x.offsetLeft, y:x.offsetTop})),
