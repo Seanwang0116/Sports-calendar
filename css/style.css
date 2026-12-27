@@ -345,7 +345,8 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
 /* Phone: the dates float at the top, the pages at the bottom, and the league options are a page. */
 @media (max-width:720px){
   /* Three pages side by side; pager.js moves them. Each one scrolls by itself. */
-  main{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden}
+  main{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}   /* holding a card must not select its text */
   .page,#monthPage{display:block;position:absolute;inset:0;will-change:transform}
   #leagueSheet{display:flex;transform:translateX(200%)}
   #monthPage{transform:translateX(100%)}
