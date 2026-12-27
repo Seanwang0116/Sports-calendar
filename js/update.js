@@ -73,7 +73,7 @@ async function check(){
     await window.splash?.gone;
     if(busy()) return;
     sessionStorage.setItem(TRIED, latest);
-    sessionStorage.setItem('my-sports-calendar-splash', 'skip');   // not the opening picture again
+    sessionStorage.setItem('my-sports-calendar-opening', 'skip');   // not the opening picture again
     location.reload();
   }catch(e){}   // offline or half deployed: the next check tries again
   finally{ checking = false; }

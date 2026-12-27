@@ -2,8 +2,8 @@
 // It stays on this device, in localStorage, because only that can be read before the first paint.
 import {$, bindBackdrop} from '../utils.js';
 
-const KEY = 'my-sports-calendar-splash';   // the same in index.html
-const W = 1170, H = 2532;                  // an iPhone screen
+const KEY = 'my-sports-calendar-opening';   // the same in index.html
+const W = 1170, H = 2532;                   // an iPhone screen
 
 const read = () => { try{ return localStorage.getItem(KEY); }catch(e){ return null; } };
 
@@ -57,6 +57,7 @@ function show(message = ''){
 }
 
 export function initSplash(){
+  try{ localStorage.removeItem('my-sports-calendar-splash'); }catch(e){}   // up to 3.8 the words were part of the picture
   const dlg = $('#splashDlg'), file = $('#splashFile');
   document.querySelector('[data-act="splash"]').onclick = () => { show(); dlg.showModal(); };
   $('#splashPick').onclick = () => file.click();
