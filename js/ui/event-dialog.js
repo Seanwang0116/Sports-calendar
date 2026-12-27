@@ -2,8 +2,9 @@
 import {LG, WD} from '../config.js';
 import {eventMins} from '../data/normalize.js';
 import {exportEvent} from '../export-ics.js';
-import {$, bindBackdrop, esc, hm, isLate, utcStamp} from '../utils.js';
+import {$, esc, hm, isLate, utcStamp} from '../utils.js';
 import {isHl} from './event-button.js';
+import {closeInto, initGrow, openFrom} from './grow.js';
 import {icon} from './icons.js';
 
 function gcalLink(e){
@@ -24,7 +25,8 @@ function kindOf(e){
   return e.teams || !e.sub || e.list === e.sub ? '' : e.list;
 }
 
-export function openEvent(e){
+// `button` is what was tapped; the details grow out of it.
+export function openEvent(e, button){
   const lg = LG[e.lg], d = e.date, dlg = $('#evDlg'), body = $('#evBody');
   dlg.className = 'surface' + (isHl(e) ? ' stained' : '');
   dlg.dataset.lg = e.lg;
@@ -40,9 +42,9 @@ export function openEvent(e){
       <button class="btn" aria-label="加入 iPhone 日曆或 Mac 日曆">iPhone 日曆</button>
       <a class="btn" target="_blank" rel="noopener" aria-label="加入 Google 日曆" href="${esc(gcalLink(e))}">Google 日曆</a>
     </div>`;
-  body.querySelector('.close').onclick = () => dlg.close();
+  body.querySelector('.close').onclick = () => closeInto(dlg);
   body.querySelector('.add button').onclick = () => exportEvent(e);
-  dlg.showModal();
+  openFrom(dlg, button);
 }
 
-bindBackdrop($('#evDlg'));
+initGrow($('#evDlg'));

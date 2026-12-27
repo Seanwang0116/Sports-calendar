@@ -293,6 +293,27 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.8,.3,1)}
 .add .btn{display:grid;place-items:center;min-height:48px;padding:0 8px;border-radius:18px;font-weight:600}
 .close{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}
 .close span{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb, var(--ink) 12%, transparent);font-size:15px;line-height:34px;text-align:center}
+/* It grows out of its card, which swells under the finger first (grow.js, phones only). */
+.hero,.box,.g{transition:scale .3s cubic-bezier(.3,1.5,.5,1),opacity .14s}
+.hero::before,.box::before,.g::after,#evDlg.grow::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .16s;
+  background:radial-gradient(80% 55% at 50% 0%, rgba(255,255,255,.22), transparent 75%),radial-gradient(70% 40% at 50% 104%, rgba(255,255,255,.12), transparent 80%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.42),inset 0 4px 9px -3px rgba(255,255,255,.7),inset 0 -6px 11px -5px rgba(255,255,255,.4),inset 8px 0 12px -9px rgba(140,200,255,.6),inset -8px 0 12px -9px rgba(255,170,140,.55)}
+.g::after{border-radius:22px}
+.pressed{z-index:2;scale:1.045 1.07}
+.hero.pressed{scale:1.03 1.05}
+.hero.pressed::before,.box.pressed::before,.g.pressed::after{opacity:1}
+.box:has(> .pressed){z-index:2;overflow:visible}
+.opened{opacity:0}
+.landed{animation:landed .38s ease-in-out}
+@keyframes landed{0%{scale:1.025} 45%{scale:.985} 100%{scale:1}}
+#evDlg.grow{animation:none;will-change:transform}
+#evDlg.grow::before{animation:dry .5s}   /* a drop at first, a card in the end */
+#evDlg.closing::before{animation:dry .32s reverse}
+#evDlg.grow::backdrop{animation:dim .32s}
+#evDlg.closing::backdrop{animation:undim .3s forwards}
+@keyframes dry{0%,30%{opacity:1}}
+@keyframes dim{from{opacity:0}}
+@keyframes undim{to{opacity:0}}
 .muted{color:var(--muted);font-size:13px;margin:0}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
 a.btn{text-decoration:none;display:inline-block;color:var(--ink)}

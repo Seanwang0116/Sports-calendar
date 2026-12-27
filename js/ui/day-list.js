@@ -52,7 +52,7 @@ function raceButton(e, over){
   const x = el('button', 'g race' + (e.list === '正賽' ? ' main' : '') + (over ? ' past' : ''),
     `<span class="series"><b>${esc(LG[e.lg].name)}</b>${esc(e.allDay ? '週末' : session || '')}${e.note ? `<span class="score">${esc(e.note)}</span>` : ''}</span>`
     + `<span class="names">${esc(race)}</span>${where ? `<span class="meta">${esc(where)}</span>` : ''}`);
-  x.onclick = () => openEvent(e);
+  x.onclick = () => openEvent(e, x);
   return x;
 }
 
@@ -64,7 +64,7 @@ function gameButton(e, over){
     `<span class="what"><span class="names">${esc(a)}${b ? `<i>${e.teams ? '@' : '·'}</i>${esc(b)}` : ''}</span>`
     + `<span class="meta"><b>${esc(LG[e.lg].name)}</b>${where ? ' · ' + esc(where) : ''}</span></span>`
     + (e.note ? `<span class="score">${esc(e.note)}</span>` : ''));
-  x.onclick = () => openEvent(e);
+  x.onclick = () => openEvent(e, x);
   return x;
 }
 
@@ -104,7 +104,7 @@ function nextCard(e, now){
     + names(e).map(n => `<span class="name">${esc(n)}</span>`).join('')
     + `<span class="f"><span class="tm">${hm(e.date)}</span><span class="where">${esc(LG[e.lg].name)}${e.venue ? '<br>' + esc(e.venue) : ''}</span></span>`);
   x.dataset.lg = e.lg;
-  x.onclick = () => openEvent(e);
+  x.onclick = () => openEvent(e, x);
   return x;
 }
 
