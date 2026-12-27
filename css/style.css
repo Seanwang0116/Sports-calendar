@@ -274,13 +274,27 @@ dialog[open]{animation:rise .24s cubic-bezier(.2,.8,.3,1)}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}}
 .dlg{padding:24px 22px 18px;display:flex;flex-direction:column;gap:10px;max-height:min(80vh,640px)}
 .dlg h3{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em}
-.dlg .lgname{font-size:13px;font-weight:700;color:color-mix(in srgb, var(--c) 45%, var(--ink));display:flex;align-items:center;gap:6px}
-.dlg .lgname::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
-.dlg .when{font-size:15px}
-.dlg .when .num{font-size:34px;font-weight:700;margin-right:8px;letter-spacing:-.02em}
+.tile svg,#lgBody svg,#evBody svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#evBody svg{width:26px;height:26px}
+
+/* An event: its card, larger. Highlighted leagues keep their colour. */
+#evDlg{position:fixed;overflow:hidden}
+#evDlg:not(.stained){background:var(--sheet)}
+#evDlg.stained{--near:94%;--far:84%;--btn:rgba(255,255,255,.13)}
+#evBody{gap:0;padding:20px 22px;overflow-y:auto}
+#evBody .series{gap:10px;padding-right:44px;font-size:14px;font-weight:500}
+#evBody .series b{font-size:17px}
+#evBody h3{margin-top:24px;font-size:27px;font-weight:650;line-height:1.18;letter-spacing:-.03em;text-wrap:balance}
+#evBody h3 i{font-style:normal;font-weight:400;color:var(--muted)}
+.result{margin:8px 0 0;font-size:20px;font-weight:700}
+.when{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:24px 0 20px;font-size:13.5px;line-height:1.45;color:var(--muted);text-align:right}
+.when .num{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.045em;color:var(--ink)}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.add .btn{display:grid;place-items:center;min-height:48px;padding:0 8px;border-radius:18px;font-weight:600}
+.close{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}
+.close span{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb, var(--ink) 12%, transparent);font-size:15px;line-height:34px;text-align:center}
 .muted{color:var(--muted);font-size:13px;margin:0}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
-.pill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--btn);box-shadow:inset 0 0 0 .5px var(--hairline);margin-left:6px;vertical-align:2px}
 a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
 a.btn.primary{color:var(--accent-ink)}
 .search,.suburl,textarea.cfg{border:1px solid var(--line);background:var(--soft);color:var(--ink)}
@@ -385,7 +399,6 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .tile{border-radius:26px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:scale .25s,filter .25s}
   .tile .face{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:112px;padding:14px 14px 13px 16px;border:0;border-radius:inherit;background:none;text-align:left}
   .tile svg{width:27px;height:27px;margin-bottom:auto}
-  .tile svg,#lgBody svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .tile b{font-size:19px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
   .tile small{max-width:100%;margin-top:1px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:380px){.tile .face{padding-right:10px} .tile small{font-size:11px}}

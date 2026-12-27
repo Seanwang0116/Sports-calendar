@@ -5,24 +5,13 @@ import {outlook} from '../data/schedule.js';
 import {app, saveState, state} from '../state.js';
 import {$, bindBackdrop, dayStart, hm, narrowMQ} from '../utils.js';
 import {isHl} from './event-button.js';
+import {icon} from './icons.js';
 import {yieldTouch} from './pager.js';
 import {openTeams} from './team-picker.js';
 
 const HOLD = 350, SLOP = 8, MOVE = 280;   // ms, px, ms
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const grid = $('#myLeagues'), more = $('#moreLeagues'), scroller = $('.sheet-body');
-
-const BALL = '<circle cx="12" cy="12" r="8.6"/>';
-const SOCCER = BALL + '<path d="M12 8.3l3.5 2.6-1.3 4.1H9.8l-1.3-4.1zM12 8.3V3.6M15.5 10.9l4.5-1.3M14.2 15l2.7 3.9M9.8 15l-2.7 3.9M8.5 10.9L4 9.6"/>';
-const ICONS = {
-  nba: BALL + '<path d="M12 3.4v17.2M3.4 12h17.2M6 5.8c3.4 3.4 3.4 9 0 12.4M18 5.8c-3.4 3.4-3.4 9 0 12.4"/>',
-  mlb: BALL + '<path d="M6.2 5.7c2.9 3.6 2.9 9 0 12.6M17.8 5.7c-2.9 3.6-2.9 9 0 12.6M8.9 9.2l-1.8.6M9.1 12.9l-1.9-.3M15.1 9.2l1.8.6M14.9 12.9l1.9-.3"/>',
-  f1: '<path d="M5.5 21V4.2M5.5 4.5c4.4-2 8.2 2 13 0V14c-4.8 2-8.6-2-13 0M10 4v9.2M14.3 5v9.3M5.5 9.2c4.4-2 8.2 2 13 0"/>',
-  motogp: '<path d="M3.8 13.5C3.8 8 7.6 4 12.7 4c4.7 0 7.8 3.4 7.8 8.2v5.3c0 1-.8 1.8-1.8 1.8h-5.2c-1.3 0-2.3-.7-2.9-1.8l-1-1.9H5.3c-.9 0-1.5-.8-1.5-2.1zM20.4 10.4h-6.6c-1.7 0-2.7 1.5-2 3 .5 1.1 1.4 1.7 2.6 1.7h6.1"/>',
-  nfl: '<path d="M4.5 19.5c-1.5-8 5-16 15-15 1 10-7 16.5-15 15zM8.5 15.5l7-7M10 11.5l2.5 2.5M12.2 9.3l2.5 2.5"/>',
-  nhl: '<path d="M6 3.5l6.5 13.3c.6 1.2 1.7 2 3 2h3.2c1 0 1.8-.8 1.8-1.7s-.8-1.7-1.8-1.7h-2.5L10 3.5"/><ellipse cx="6" cy="18" rx="3" ry="1.5"/>',
-};
-const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[key] || SOCCER}</svg>`;
 
 let onFollow = () => {}, onOption = () => {};
 let optionsFor = null;   // the league whose options are open
