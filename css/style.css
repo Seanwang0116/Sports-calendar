@@ -137,7 +137,7 @@ main{padding:24px 28px 40px;min-width:0;min-height:100vh}
 .btn.icon{width:38px;padding:10px 0;font-size:17px;line-height:1}
 .btn.primary{background:var(--main);box-shadow:inset 0 .75px 0 rgba(255,255,255,.45),0 8px 18px -10px var(--drop);color:var(--main-ink);font-weight:600}
 .actions{display:flex;gap:8px;align-items:center}
-.tabs{display:none}   /* phone only */
+.tabs,#monthPage{display:none}   /* phone only */
 
 .status{min-height:22px;font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .status .err{color:var(--err)}
@@ -309,19 +309,24 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
 
 /* Phone: the dates float at the top, the pages at the bottom, and the league options are a sheet. */
 @media (max-width:720px){
-  html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--bar,65px) + 10px)}   /* --bar comes from date-picker.js */
-  main{padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 104px)}
-  main{overflow-x:clip}
-  html:not(.zoomed) :is(#calendar,.month){touch-action:pan-y pinch-zoom}   /* sideways swipes are for swipe.js */
-  .bar{display:contents}   /* so that .month can stick for the whole page */
+  /* Two pages side by side; pager.js moves them. Each one scrolls by itself. */
+  main{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden}
+  .page,#monthPage{display:block;position:absolute;inset:0;will-change:transform}
+  #monthPage{transform:translateX(100%)}
+  .scroll{height:100%;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 104px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;
+    -webkit-mask:var(--fade);mask:var(--fade)}
+  .scroll::-webkit-scrollbar{display:none}
+  html:not(.zoomed) :is(.scroll,.month){touch-action:pan-y pinch-zoom}   /* sideways swipes are for pager.js */
+  /* The list fades out behind the date bar, the calendar page only behind the phone's status bar. */
+  #listPage .scroll{--end:calc(env(safe-area-inset-top,0px) + var(--bar,65px));--fade:linear-gradient(transparent calc(var(--end) - 46px), #000 calc(var(--end) - 10px));
+    padding-top:calc(var(--end) + 20px);scroll-padding-top:calc(var(--end) + 10px)}   /* --bar comes from date-picker.js */
+  #monthPage .scroll{--fade:linear-gradient(transparent calc(env(safe-area-inset-top,0px) - 20px), #000 env(safe-area-inset-top,0px))}
+  .bar{display:contents}
   .actions{display:none}
   .month,.tabs{background:var(--glass);box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 12px 28px -14px var(--drop);
     -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25)}
-  /* Fades the page out behind the date bar and the phone's status bar. */
-  main::before{content:"";position:fixed;z-index:1;inset:-10vh 0;pointer-events:none;
-    --end:calc(env(safe-area-inset-top,0px) + 10vh + var(--bar,65px));--fade:linear-gradient(#000 calc(var(--end) - 46px), transparent calc(var(--end) - 10px));
-    background:var(--scene) center/cover;-webkit-mask:var(--fade);mask:var(--fade)}
-  .month{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;flex-wrap:wrap;justify-content:space-between;gap:0;margin-bottom:12px;padding:8px;border-radius:30px}
+  #listPage .month{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;right:14px;z-index:2}
+  .month{flex-wrap:wrap;justify-content:space-between;gap:0;margin-bottom:12px;padding:8px;border-radius:30px}
   .mtitle{padding-left:12px}
   .mtitle .mnum{font-size:28px}
   .mtitle .mlabel{font-size:17px}
@@ -333,7 +338,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .status{padding:0 6px}
 
   /* One week at a time; every week leaves room for as many ribbons as the fullest one. */
-  #picker{flex:0 0 100%;min-width:0;margin-top:8px}
+  .picker{flex:0 0 100%;min-width:0;margin-top:8px}
   .weeks{touch-action:manipulation;display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
   .weeks::-webkit-scrollbar{display:none}
   .weeks .week{--top:49px;--slot:24px;scroll-snap-align:start;min-height:calc(var(--top) + 6px + var(--rows)*var(--slot))}
@@ -344,14 +349,24 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .weeks.all .date{padding-top:5px}
   .weeks.all .date b{font-size:17px}
   .weeks.all .date[aria-current="date"] b{margin-top:-2px;line-height:24px}
-  [data-page="month"] .month{position:relative;top:0}
-  [data-page="month"] main::before{--end:calc(env(safe-area-inset-top,0px) + 10vh + 54px)}
 
-  .tabs{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(400px,calc(100vw - 28px));display:flex;padding:5px;border-radius:99px}
-  .tabs button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 4px 6px;border:0;border-radius:99px;background:none;font-size:12px;font-weight:600;line-height:1.3}
-  .tabs button:active{background:var(--hover)}
-  .tabs [aria-current="page"]{background:var(--btn);box-shadow:inset 0 0 0 .75px var(--edge)}
-  .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabs{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:min(400px,calc(100vw - 28px));display:flex;padding:4px;border-radius:99px;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tabs button{position:relative;z-index:1;flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border:0;border-radius:99px;background:none;font-size:12px;font-weight:600;line-height:1.3}
+  .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .tabs .on{font-weight:700}
+  .tabs .on svg{stroke-width:2.4}
+  .tabs .on .fill{fill:currentColor}
+  .tabs .on .line{stroke:var(--solid);stroke-width:1.8}
+  /* The thumb is a flat tint at rest. Under a finger it swells into a clear drop of glass. */
+  .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);will-change:transform}
+  .thumb::before,.thumb::after{content:"";position:absolute;inset:0;border-radius:99px;transition:transform .32s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+  .thumb::before{background:color-mix(in srgb, var(--ink) 14%, transparent)}
+  .thumb::after{opacity:0;background:radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.22), transparent 75%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -3px 8px rgba(255,255,255,.24),inset 7px 0 10px -7px rgba(255,255,255,.55),inset -7px 0 10px -7px rgba(255,255,255,.55),0 0 0 .75px var(--hairline),0 8px 20px -6px var(--drop)}
+  .lift .thumb::before{opacity:.3;transform:scale(1.1,1.24)}
+  .lift .thumb::after{opacity:1;transform:scale(1.1,1.24)}
+  .lift .on svg{transform:scale(1.08)}
 
   aside{top:auto;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-height:min(80vh,680px);border-radius:32px;opacity:1;
     transform:translateY(calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.8,.25,1),visibility 0s .32s}

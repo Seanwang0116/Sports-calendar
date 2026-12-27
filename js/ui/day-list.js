@@ -111,15 +111,19 @@ function nextCard(e, now){
 function endedFold(list){
   const fold = el('div', 'ended');
   const btn = el('button', 'fold surface', `<span>已結束 ${list.length} 場</span><span class="toggle"></span>`);
-  const show = () => {
-    btn.setAttribute('aria-expanded', String(endedOpen));
-    btn.lastChild.textContent = endedOpen ? '收起' : '顯示';
-    fold.hidden = !endedOpen;
+  btn.onclick = () => {
+    endedOpen = !endedOpen;
+    document.querySelectorAll('.fold').forEach(b => showEnded(b, b.nextElementSibling));   // on both pages
   };
-  btn.onclick = () => { endedOpen = !endedOpen; show(); };
   addGames(fold, list, list);
-  show();
+  showEnded(btn, fold);
   return [btn, fold];
+}
+
+function showEnded(btn, fold){
+  btn.setAttribute('aria-expanded', String(endedOpen));
+  btn.lastChild.textContent = endedOpen ? '收起' : '顯示';
+  fold.hidden = !endedOpen;
 }
 
 export function dayList(list){

@@ -1,19 +1,23 @@
-// The status line above the calendar.
+// The status line above the games.
 import {app} from '../state.js';
-import {$} from '../utils.js';
 import {diagnose, inFrame} from './diagnose.js';
 
 let onReload = () => {};
 export function initStatus(actions){ ({onReload} = actions); }
 
+const lines = document.querySelectorAll('.status');   // one on each page
+
 export function setStatus(msg){
-  const el = $('#status');
-  el.textContent = '';
-  if(msg){ const s = document.createElement('span'); s.textContent = msg; el.append(s); }
+  for(const el of lines){
+    el.textContent = '';
+    if(msg){ const s = document.createElement('span'); s.textContent = msg; el.append(s); }
+  }
 }
 
-export function renderStatus(count){
-  const el = $('#status'); el.textContent = '';
+export function renderStatus(count){ lines.forEach(el => fill(el, count)); }
+
+function fill(el, count){
+  el.textContent = '';
   const s = document.createElement('span');
   s.textContent = `本月 ${count} 場`;
   el.append(s);
