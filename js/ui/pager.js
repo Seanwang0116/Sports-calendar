@@ -7,6 +7,7 @@ import * as tabBar from './tab-bar.js';
 const PAGES = ['list', 'month', 'leagues'];   // in the order of the tabs
 const EDGE = 24;                   // iOS uses swipes from the edge to go back
 const SPRING = 17;                 // higher stops sooner
+const HOLD = 140;                  // ms on another tab before the thumb comes to the finger; a tap is shorter
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 const pages = [$('#listPage'), $('#monthPage'), $('#leagueSheet')], LAST = pages.length - 1;
@@ -15,7 +16,7 @@ const bar = $('.tabs'), knob = $('.thumb'), tabs = [...bar.querySelectorAll('but
 let onMove = () => {}, onArrive = () => {};
 let pos = 0;
 let home = 0;            // the page that is shown, or that the pages are moving to
-let touch = null;        // the finger: {onBar, dragging, grabbed, x, y, pos, lag, track}
+let touch = null;        // the finger: {onBar, dragging, grabbed, x, y, pos, lag, aim, track}
 let run = null;          // the spring: {from, speed, moves}
 let ignoreClickUntil = 0;
 
@@ -41,6 +42,7 @@ const springAt = (from, to, speed, t) => to + (from - to + (speed + SPRING*(from
 // Where the pages are now, also while the spring moves them.
 const now = () => run ? springAt(run.from, home, run.speed, (run.moves[0].currentTime || 0) / 1000) : pos;
 const lift = on => tabBar.lift(on, now);
+const drop = () => { if(!touch?.onBar) lift(false); };   // not under a finger
 
 // Stops the spring where it is.
 function stop(){
@@ -55,7 +57,7 @@ function rest(){
   run?.moves.forEach(m => m.cancel());
   run = null;
   pos = home;
-  place(); lift(false); light(home);
+  place(); drop(); light(home);
   pages.forEach((page, i) => { page.inert = i !== home; });
   onArrive(PAGES[home]);
 }
@@ -78,7 +80,7 @@ function settle(to, speed = 0){
   // Transforms on their own run off the main thread, so they stay smooth while the page is busy.
   const moves = [...pages.map((el, i) => move(el, p => pageAt(i, p))), move(knob, thumbAt)];
   const mine = run = {from, speed, moves};
-  setTimeout(() => { if(run === mine) lift(false); }, 170);
+  setTimeout(() => { if(run === mine) drop(); }, 170);
   moves[0].onfinish = () => { if(run === mine) rest(); };
 }
 
@@ -101,16 +103,38 @@ function speedOf(track, now){
 // Where the thumb would be with its middle under the finger.
 const tabUnder = x => (x - bar.getBoundingClientRect().left)/knob.offsetWidth - .5;
 
-function drag(e){
-  const {clientX: x} = e.touches[0];
+const tabAt = x => clamp(Math.round(tabUnder(x)), 0, LAST);
+
+function drag(x, time){
   if(touch.onBar){
-    if(Math.abs(touch.lag) > .5) touch.lag *= .8;   // started on another tab: the thumb catches up
     pos = stretch(tabUnder(x) + touch.lag);
     light(clamp(Math.round(pos), 0, LAST));
   }else pos = stretch(touch.pos - (x - touch.x)/innerWidth);
-  touch.track.push({time: e.timeStamp, pos});
+  touch.at = x;
+  touch.track.push({time, pos});
   if(touch.track.length > 12) touch.track.shift();
   place();
+}
+
+// The thumb follows the finger from here on. From another tab it first comes over, also while the
+// finger rests: `lag`, how far it is from the finger, goes to `aim`, the middle of the finger's tab.
+function grab(x){
+  const mine = touch;
+  stop();
+  onMove();
+  Object.assign(mine, {dragging:true, x, at:x, pos, lag:pos - tabUnder(x)});
+  if(Math.abs(mine.lag) <= .5) return;
+  mine.aim = tabAt(x) - tabUnder(x);
+  let last = performance.now();
+  const come = now => {
+    if(touch !== mine) return;
+    mine.lag = mine.aim + (mine.lag - mine.aim)*Math.exp(-SPRING*Math.max(0, now - last)/1000);
+    last = now;
+    if(calm.matches || Math.abs(mine.lag - mine.aim) < .004){ mine.lag = mine.aim; mine.aim = null; }
+    drag(mine.at, now);
+    if(mine.aim !== null) requestAnimationFrame(come);
+  };
+  requestAnimationFrame(come);
 }
 
 // Leaves the finger to someone else (league-tiles.js), unless the pages already follow it.
@@ -128,8 +152,11 @@ function onStart(e){
   if(!onBar && (t.clientX < EDGE || t.clientX > innerWidth - EDGE)) return;
   touch = {onBar, dragging:false, grabbed:false, x:t.clientX, y:t.clientY, track:[]};
   follow(e.target);
-  if(onBar) lift(true);
-  else if(run){   // catch the pages in mid-air
+  if(onBar){
+    lift(true);
+    const mine = touch;
+    setTimeout(() => { if(touch === mine && !mine.dragging && tabAt(mine.x) !== home) grab(mine.x); }, HOLD);
+  }else if(run){   // catch the pages in mid-air
     stop();
     Object.assign(touch, {dragging:true, grabbed:true, pos});
   }
@@ -152,17 +179,16 @@ function onTouchMove(e){
     const {clientX: x, clientY: y} = e.touches[0], dx = x - touch.x, dy = y - touch.y;
     if(touch.onBar){
       if(Math.abs(dx) < 6) return;
-      stop();
-      touch.lag = pos - tabUnder(x);
+      grab(x);
     }else{
       if(Math.hypot(dx, dy) < 12) return;
       if(Math.abs(dx) < Math.abs(dy)){ touch = null; return; }   // scrolling
+      onMove();
+      Object.assign(touch, {dragging:true, x, pos});   // from here on, so that nothing jumps
     }
-    onMove();
-    Object.assign(touch, {dragging:true, x, pos});   // from here on, so that nothing jumps
   }
   touch.grabbed = false;
-  drag(e);
+  drag(e.touches[0].clientX, e.timeStamp);
 }
 
 // The finger left. `done` is false when the phone took the gesture away.
@@ -170,9 +196,10 @@ function letGo(done, e){
   const t = touch;
   touch = null;
   if(!t) return;
-  if(!t.dragging){ if(t.onBar && !run) lift(false); return; }
+  if(!t.dragging){ if(t.onBar) lift(false); return; }
   ignoreClickUntil = e.timeStamp + 400;
   if(!done || t.grabbed) return settle(home);
+  if(t.aim != null) return settle(clamp(Math.round(tabUnder(t.at) + t.aim), 0, LAST));   // still on its way
   const speed = speedOf(t.track, e.timeStamp);
   if(t.onBar) return settle(clamp(Math.round(pos + speed*.1), 0, LAST), speed);
   const ahead = pos + speed*.25 - home;   // one page at a time, however hard the swipe
