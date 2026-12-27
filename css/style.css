@@ -82,10 +82,11 @@ aside,.grid,dialog{-webkit-backdrop-filter:blur(28px) saturate(1.25);backdrop-fi
 /* A glass card. The rim is a one-pixel ring, brightest at the top left and bottom right. */
 .surface{position:relative;background:var(--card);box-shadow:var(--lens),0 8px 22px -14px var(--drop)}
 @supports (mask-composite:exclude) or (-webkit-mask-composite:xor){
-  .surface::after,.hero::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:var(--rim);
+  .surface::after,.hero::after,.month::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;pointer-events:none;background:var(--rim);
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
     mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-  .hero::after{padding:1.4px}
+  .hero::after,.month::after{padding:1.4px}
+  @media (min-width:721px){.month::after{content:none}}   /* a card only on phones */
 }
 /* The league options: a panel under its button. On phones they are the third page. */
 aside{position:fixed;z-index:4;top:76px;right:28px;width:340px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:var(--sheet);border-radius:30px;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop);
@@ -360,10 +361,17 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   #monthPage .scroll{--fade:linear-gradient(transparent calc(env(safe-area-inset-top,0px) - 20px), #000 env(safe-area-inset-top,0px))}
   .bar{display:contents}
   .actions{display:none}
-  .month,.tabs{background:var(--glass);box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 12px 28px -14px var(--drop);
-    -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25)}
+  .tabs{background:var(--glass);box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 12px 28px -14px var(--drop)}
+  .month,.tabs{-webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25)}
   #listPage .month{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;right:14px;z-index:2}
-  .month{flex-wrap:wrap;justify-content:space-between;gap:0;margin-bottom:12px;padding:8px;border-radius:30px}
+  /* The bar is the same glass as the next game's card, and every card has its corners, so that they lie on
+     each other as the cards slide under it. Inside it, 8px from the edge, corners are 8px tighter. */
+  .month{position:relative;flex-wrap:wrap;justify-content:space-between;gap:0;margin-bottom:12px;padding:8px;border-radius:30px;
+    background:var(--hero);box-shadow:var(--lens-hero),0 12px 28px -14px var(--drop);-webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25)}
+  .box,.g::after,.fold,.empty{border-radius:30px}
+  .fold{min-height:60px}
+  .date{border-radius:22px}
+  .date[aria-current="date"] small{color:color-mix(in srgb, var(--accent) 45%, var(--ink))}
   .mtitle{padding-left:12px}
   .mtitle .mnum{font-size:28px}
   .mtitle .mlabel{font-size:17px}
@@ -456,6 +464,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
 /* Solid surfaces where the glass is unwanted or not supported. */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root{--glass:var(--solid)!important;--sheet:var(--solid)!important}
+  @media (max-width:720px){.month{background:var(--solid)}}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   :root{--card:var(--solid)!important;--hero:var(--solid)!important;--glass:var(--solid)!important;--sheet:var(--solid)!important;--soft:color-mix(in srgb, var(--ink) 5%, var(--solid))!important;--btn:color-mix(in srgb, var(--ink) 9%, var(--solid))!important}

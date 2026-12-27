@@ -53,8 +53,7 @@ function path(home, a, b, at){
     const sx = mix(a.width, b.width, w)*(1 + swell*.45)/home.width, sy = mix(a.height, b.height, h)*(1 + swell)/home.height;
     const dx = mix(a.left + a.width/2, b.left + b.width/2, p) - home.left - home.width/2;
     const dy = mix(a.top + a.height/2, b.top + b.height/2, p) - home.top - home.height/2;
-    const r = mix(24, 30, Math.min(1, w));
-    return {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`, borderRadius:`${r/sx}px / ${r/sy}px`};
+    return {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy})`, borderRadius:`${30/sx}px / ${30/sy}px`};
   });
 }
 
