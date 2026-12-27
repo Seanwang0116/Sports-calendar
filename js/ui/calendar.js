@@ -162,8 +162,9 @@ function renderList(cal, byDay, count){
 
 const days = () => [...document.querySelectorAll('.list .day')];
 
-// Scrolls the list to the selected day, or to the next one with games. `open` also unfolds it.
-export function showSelected({open} = {}){
+// Scrolls the list to the selected day, or to the next one with games.
+// `open` also unfolds it; `jump` gets there without the smooth scroll.
+export function showSelected({open, jump} = {}){
   if(!onListPage()) return;
   const all = days(), sec = all.find(s => s.day >= app.selected) || all.at(-1);
   if(!sec) return;
@@ -171,7 +172,7 @@ export function showSelected({open} = {}){
   held = true;
   app.selected = sec.day;
   markDay();
-  const near = Math.abs(sec.getBoundingClientRect().top) < innerHeight * 1.5 && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const near = !jump && Math.abs(sec.getBoundingClientRect().top) < innerHeight * 1.5 && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   sec.scrollIntoView({block:'start', behavior: near ? 'smooth' : 'auto'});
 }
 

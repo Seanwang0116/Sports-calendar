@@ -8,6 +8,7 @@ import {closeSheet, initLeagueSheet} from './ui/league-sheet.js';
 import {initLeagues, renderLeagues} from './ui/leagues.js';
 import {initStatus, setStatus} from './ui/status.js';
 import {openSub} from './ui/subscription.js';
+import {initSwipe} from './ui/swipe.js';
 import {initTeamPicker} from './ui/team-picker.js';
 import {initUpdates} from './update.js';
 import {$, bindBackdrop, dayStart, narrowMQ} from './utils.js';
@@ -35,13 +36,14 @@ function showPage(page){
   if(page === app.page) return;
   app.page = page;
   render();
-  if(page === 'list') showSelected({open:true}); else scrollTo(0, 0);
+  if(page === 'list') showSelected({open:true, jump:true}); else scrollTo(0, 0);
 }
 
 initStatus({onReload: () => { resetSchedule(); load(); }});
 initLeagues({load, render});
 initLeagueSheet();
 initCalendar({goTo});
+initSwipe({showPage});
 initTeamPicker({onChange: () => { renderLeagues(); render(); }});
 
 $('#prevBtn').onclick = () => moveMonth(-1);
