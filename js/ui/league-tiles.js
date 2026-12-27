@@ -192,7 +192,7 @@ function lift(){
 // Runs on every frame while a tile is held, because the page may scroll under the finger.
 function follow(){
   if(sort.phase !== 'dragging') return;
-  const {tile, slots} = sort, top = scroller.getBoundingClientRect().top + 50, bottom = $('.tabs').getBoundingClientRect().top - 30;
+  const {tile, slots} = sort, top = scroller.getBoundingClientRect().top + 50, bottom = $('.tabs').offsetTop - 30;
   const push = sort.y < top ? sort.y - top : sort.y > bottom ? sort.y - bottom : 0;
   if(push) scroller.scrollTop += Math.max(-9, Math.min(9, push / 5));
   const box = grid.getBoundingClientRect(), x = sort.x - box.left - sort.grabX, y = sort.y - box.top - sort.grabY;

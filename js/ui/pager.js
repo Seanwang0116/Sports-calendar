@@ -63,7 +63,7 @@ function rest(){
 // Lets go: the pages carry on at `speed` (pages per second) and settle on page `to`.
 function settle(to, speed = 0){
   stop();
-  if(to !== home) tabBar.expand();
+  if(to !== home) tabBar.show();
   home = to;
   app.page = PAGES[to];
   tabs.forEach(b => b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
