@@ -8,6 +8,7 @@ import {closeSheet, initLeagueSheet} from './ui/league-sheet.js';
 import {refreshTiles} from './ui/league-tiles.js';
 import {initLeagues, renderLeagues} from './ui/leagues.js';
 import {initPager} from './ui/pager.js';
+import {initSplash} from './ui/splash.js';
 import {initStatus, setStatus} from './ui/status.js';
 import {openSub} from './ui/subscription.js';
 import {initTeamPicker} from './ui/team-picker.js';
@@ -37,6 +38,7 @@ initStatus({onReload: () => { resetSchedule(); load(); }});
 initLeagues({load, render});
 initLeagueSheet();
 initCalendar({goTo});
+initSplash();
 initTeamPicker({onChange: () => { renderLeagues(); render(); }});
 
 const onAll = (selector, action) => document.querySelectorAll(selector).forEach(b => b.onclick = () => action(b));
@@ -50,6 +52,6 @@ narrowMQ.addEventListener('change', () => { render(); showSelected(); });
 
 renderLeagues();
 render();
-load().then(() => showSelected());
+load().then(() => { showSelected(); window.splash?.ready(); });
 initPager({onMove: prepareMonth, onArrive: page => { arrive(page); if(page === 'leagues') refreshTiles(); }});
 initUpdates();

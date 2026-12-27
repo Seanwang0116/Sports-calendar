@@ -1,5 +1,6 @@
 // The status line above the games.
 import {app} from '../state.js';
+import {hm} from '../utils.js';
 import {diagnose, inFrame} from './diagnose.js';
 
 let onReload = () => {};
@@ -21,6 +22,12 @@ function fill(el, count){
   const s = document.createElement('span');
   s.textContent = `本月 ${count} 場`;
   el.append(s);
+  if(app.stale && !app.failed.length){
+    const {all, names, date} = app.stale, e = document.createElement('span'), b = document.createElement('button');
+    e.textContent = `${all ? '連不上網路，' : names.join('、') + ' '}目前是 ${date.getMonth()+1}/${date.getDate()} ${hm(date)} 的賽程`;
+    b.textContent = '重新載入'; b.onclick = onReload;
+    el.append(e, b);
+  }
   if(app.failed.length){
     const e = document.createElement('span'); e.className = 'err';
     if(app.blocked && inFrame){

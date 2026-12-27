@@ -417,6 +417,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .source{display:none}
   .sheet-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
   .sheet-links .btn{min-height:50px;border-radius:20px;font-weight:600}
+  .sheet-links .btn:last-child{grid-column:1/-1}
 
   /* A tile for each league. Highlighted ones are stained glass, like their cards and ribbons. */
   .tiles{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -464,4 +465,29 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
 @media (prefers-contrast:more){
   :root{--muted:var(--ink)!important;--line:color-mix(in srgb, var(--ink) 45%, transparent)!important;--hairline:var(--line)!important}
 }
+
+/* The opening picture. --u is one point of the 390-point-wide design. The picture is fixed to the top, and
+   its lower end is drawn again at the bottom, so that shorter screens lose the part in between. */
+#splash{--u:calc(100vw/390);position:fixed;inset:0;z-index:100;overflow:hidden;background:#0c0e12;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#splash[hidden]{display:none}
+#splash img{position:absolute;left:0;width:100%;height:calc(var(--u)*844);top:min(0px,max(var(--u)*-34,(100% - var(--u)*844)*.6));pointer-events:none}
+#splash i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*214);background:bottom/100% calc(var(--u)*844);-webkit-mask:linear-gradient(transparent, #000 calc(var(--u)*26));mask:linear-gradient(transparent, #000 calc(var(--u)*26))}
+#splash svg,#splash .lit{position:absolute;left:0;bottom:0;width:100%;height:calc(var(--u)*115)}
+#splash .dim{fill:#3b78d8;fill-opacity:.26}
+#splash .line{fill:#4a86e6}
+#splash .ask{fill:#fff}
+#splash .reply{fill:#5a94f2;opacity:0;transition:opacity .16s .12s}
+/* The lit part slides in from the left while its content stays in place. */
+#splash .lit{overflow:hidden;transform:translateX(-100%);transition:transform .9s cubic-bezier(.3,.5,.4,1)}
+#splash .lit svg{fill:#4b8af0;filter:drop-shadow(0 0 4px rgba(75,138,240,.75));transform:translateX(100%);transition:inherit}
+#splash.go .lit{transform:translateX(-22%)}
+#splash.go .lit svg{transform:translateX(22%)}
+#splash.ready .lit{transition-duration:.24s}
+#splash.ready .lit,#splash.ready .lit svg{transform:none}
+#splash.ready .reply{opacity:1}
+#splash.leaving{opacity:0;transform:scale(1.04);pointer-events:none;transition:opacity .34s,transform .34s}
+#splashNow{align-self:center;width:112px;aspect-ratio:1170/2532;object-fit:cover;border-radius:18px;box-shadow:0 0 0 .75px var(--hairline),0 14px 28px -14px var(--drop)}
+#splashNow[hidden],#splashOff[hidden],#splashNote:empty{display:none}
+
+@media (prefers-reduced-motion:reduce){#splash .lit,#splash .lit svg{transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

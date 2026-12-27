@@ -3,25 +3,26 @@ import {LEAGUES, LG} from '../config.js';
 import {app, state} from '../state.js';
 import {addDays, dayStart, gridRange, ymd} from '../utils.js';
 import {espnBoards, espnMonths, resetEspn} from './espn.js';
-import {getLocal, localBoards, resetLocal} from './local.js';
+import {getLocal, localBoards, outdated, resetLocal} from './local.js';
 import {normalize, raceWeekend} from './normalize.js';
 
-const cache = new Map();
+const cache = new Map();           // league and range -> its events, and the data they came from
 const liveKeys = new Set();        // leagues shown from local data, refreshed from ESPN after render
 let loadToken = 0;
 
 async function getLeague(lg, fromD, toD){
   const key = `${lg.key}|${ymd(fromD)}|${ymd(toD)}`;
-  if(cache.has(key)) return cache.get(key);
+  const from = await getLocal(lg);
+  if(cache.get(key)?.from === from) return cache.get(key).out;
   let boards = await localBoards(lg, fromD, toD);
   if(lg.localOnly){
-    if(!await getLocal(lg)) throw new Error('nodata');
+    if(!from) throw new Error('nodata');
     boards ??= [{events:[]}];   // outside the seasons we have
   }
   else if(boards) liveKeys.add(lg.key);
   else boards = await espnBoards(lg, fromD, toD);
   const out = toEvents(lg, boards);
-  cache.set(key, out);
+  cache.set(key, {from, out});
   return out;
 }
 
@@ -41,10 +42,34 @@ function toEvents(lg, boards){
 // onLoading runs before the requests; onChange runs each time app.events has new content.
 export async function loadSchedule({onLoading, onChange}){
   const token = ++loadToken;
+  app.stale = null;
   const {start, end} = gridRange(app.cursor);
   const from = addDays(start,-1), to = addDays(end,1);
   const enabled = LEAGUES.filter(l => state.enabled[l.key]);
   onLoading();
+  const sources = () => Promise.all(enabled.map(getLocal));
+  const shown = await sources();
+  await collect(enabled, from, to, token);
+  if(token !== loadToken) return;
+  onChange();
+  finish();
+
+  // What is on screen may be the copy saved on this device: draw again if there is newer data.
+  async function finish(){
+    const old = await outdated(enabled), now = await sources();
+    if(token !== loadToken) return;
+    const times = old.map(l => Date.parse(now[enabled.indexOf(l)]?.updated)).filter(t => t);
+    app.stale = times.length ? {all: old.length === enabled.length, names: old.map(l => l.name), date: new Date(Math.min(...times))} : null;
+    const newer = now.some((d, i) => d !== shown[i]);
+    if(newer) await collect(enabled, from, to, token);
+    if(token !== loadToken) return;
+    if(newer || app.stale) onChange();
+    refreshLive(token, enabled.filter(l => liveKeys.has(l.key)), from, to, onChange);
+  }
+}
+
+// Fills app.events with the games of these leagues.
+async function collect(enabled, from, to, token){
   const res = await Promise.allSettled(enabled.map(l => getLeague(l, from, to)));
   if(token !== loadToken) return;
   const all = []; app.failed = []; let netFails = 0;
@@ -59,8 +84,6 @@ export async function loadSchedule({onLoading, onChange}){
   app.blocked = app.failed.length > 0 && netFails === app.failed.length && app.failed.length === enabled.length;
   const seen = new Set();
   app.events = all.filter(e => seen.has(e.id) ? false : seen.add(e.id)).sort((a,b) => a.date - b.date);
-  onChange();
-  refreshLive(token, enabled.filter(l => liveKeys.has(l.key)), from, to, onChange);
 }
 
 // Local data can be up to 2 hours old. Where ESPN is reachable (e.g. a Safari tab), pull the
@@ -90,19 +113,19 @@ function isVisible(e){
 
 export const visibleEvents = () => app.events.filter(isVisible);
 
-const seasons = new Map();   // league key -> its events from the start of this month on
+const seasons = new Map();   // league key -> its events from the start of this month on, and their data
 
 // A league's next game and its number of games this month, whatever month is on screen.
 // `known` is false while there is nothing to tell them from.
 export async function outlook(lg, now){
   const first = new Date(now.getFullYear(), now.getMonth(), 1), key = `${lg.key}|${ymd(first)}`;
   const d = await getLocal(lg);
-  if(d && !seasons.has(key)){
+  if(d && seasons.get(key)?.from !== d){
     const from = addDays(first, -1).getTime(), soon = s => Date.parse(s) >= from;
     const events = (d.events || []).filter(ev => soon(ev.date) || (ev.competitions || []).some(c => soon(c.date || c.startDate)));
-    seasons.set(key, toEvents(lg, [{events, leagues:[{calendar:d.calendar || []}]}]));
+    seasons.set(key, {from:d, all:toEvents(lg, [{events, leagues:[{calendar:d.calendar || []}]}])});
   }
-  const all = seasons.get(key) || app.events.filter(e => e.lg === lg.key), games = all.filter(isVisible).sort((a, b) => a.date - b.date);
+  const all = seasons.get(key)?.all || app.events.filter(e => e.lg === lg.key), games = all.filter(isVisible).sort((a, b) => a.date - b.date);
   return {
     known: !!d || all.length > 0,
     next: games.find(e => (e.allDay ? e.date >= dayStart(now) : e.date > now) && !/延期|取消/.test(e.note)),

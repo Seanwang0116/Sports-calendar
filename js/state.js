@@ -25,6 +25,7 @@ export const app = {
   cursor: new Date(today.getFullYear(), today.getMonth(), 1),   // first day of the month on screen
   events: [],
   failed: [],            // one message per league that did not load
+  stale: null,           // set when only an older copy of the data could be shown (schedule.js)
   blocked: false,        // every request was refused, so the network is the likely cause
   selected: dayStart(today),   // the day whose games are shown, or at the top of the list
   page: 'list',          // on phones: list, month or leagues
