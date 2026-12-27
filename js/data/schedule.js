@@ -1,7 +1,7 @@
 // Loads the month on screen: local data first, then ESPN.
 import {LEAGUES, LG} from '../config.js';
 import {app, state} from '../state.js';
-import {addDays, gridRange, ymd} from '../utils.js';
+import {addDays, dayStart, gridRange, ymd} from '../utils.js';
 import {espnBoards, espnMonths, resetEspn} from './espn.js';
 import {getLocal, localBoards, resetLocal} from './local.js';
 import {normalize, raceWeekend} from './normalize.js';
@@ -20,8 +20,13 @@ async function getLeague(lg, fromD, toD){
   }
   else if(boards) liveKeys.add(lg.key);
   else boards = await espnBoards(lg, fromD, toD);
-  const j = boards[0];
-  let out = [];
+  const out = toEvents(lg, boards);
+  cache.set(key, out);
+  return out;
+}
+
+function toEvents(lg, boards){
+  const j = boards[0], out = [];
   for(const b of boards) for(const ev of (b.events || [])){ try{ out.push(...normalize(lg, ev)); }catch(e){ console.warn('skip event', lg.key, ev?.id, e); } }
   if(lg.kind === 'race' && !out.length){
     const cal = j.leagues?.[0]?.calendar || [];
@@ -30,9 +35,7 @@ async function getLeague(lg, fromD, toD){
       out.push(raceWeekend(lg, it.label || 'Grand Prix', it.startDate, ''));
     }
   }
-  out = out.filter(e => !isNaN(e.date));
-  cache.set(key, out);
-  return out;
+  return out.filter(e => !isNaN(e.date));
 }
 
 // onLoading runs before the requests; onChange runs each time app.events has new content.
@@ -78,15 +81,34 @@ async function refreshLive(token, leagues, from, to, onChange){
   onChange();
 }
 
-export function visibleEvents(){
-  return app.events.filter(e => {
-    if(!state.enabled[e.lg]) return false;
-    if(LG[e.lg].kind === 'race' && state[e.lg + 'Main'] && !e.main) return false;
-    const picks = state.teams[e.lg];
-    if(picks && picks.length && !e.teamIds.some(id => picks.includes(id))) return false;
-    return true;
-  });
+function isVisible(e){
+  if(!state.enabled[e.lg]) return false;
+  if(LG[e.lg].kind === 'race' && state[e.lg + 'Main'] && !e.main) return false;
+  const picks = state.teams[e.lg];
+  return !(picks && picks.length && !e.teamIds.some(id => picks.includes(id)));
+}
+
+export const visibleEvents = () => app.events.filter(isVisible);
+
+const seasons = new Map();   // league key -> its events from the start of this month on
+
+// A league's next game and its number of games this month, whatever month is on screen.
+// `known` is false while there is nothing to tell them from.
+export async function outlook(lg, now){
+  const first = new Date(now.getFullYear(), now.getMonth(), 1), key = `${lg.key}|${ymd(first)}`;
+  const d = await getLocal(lg);
+  if(d && !seasons.has(key)){
+    const from = addDays(first, -1).getTime(), soon = s => Date.parse(s) >= from;
+    const events = (d.events || []).filter(ev => soon(ev.date) || (ev.competitions || []).some(c => soon(c.date || c.startDate)));
+    seasons.set(key, toEvents(lg, [{events, leagues:[{calendar:d.calendar || []}]}]));
+  }
+  const all = seasons.get(key) || app.events.filter(e => e.lg === lg.key), games = all.filter(isVisible).sort((a, b) => a.date - b.date);
+  return {
+    known: !!d || all.length > 0,
+    next: games.find(e => (e.allDay ? e.date >= dayStart(now) : e.date > now) && !/延期|取消/.test(e.note)),
+    count: games.filter(e => e.date.getMonth() === now.getMonth() && e.date.getFullYear() === now.getFullYear()).length,
+  };
 }
 
 // Forget everything fetched so far, so the next load starts over.
-export function resetSchedule(){ cache.clear(); liveKeys.clear(); resetEspn(); resetLocal(); }
+export function resetSchedule(){ cache.clear(); seasons.clear(); liveKeys.clear(); resetEspn(); resetLocal(); }

@@ -5,6 +5,7 @@ import {exportIcs} from './export-ics.js';
 import {app} from './state.js';
 import {arrive, initCalendar, prepareMonth, render, showSelected} from './ui/calendar.js';
 import {closeSheet, initLeagueSheet} from './ui/league-sheet.js';
+import {refreshTiles} from './ui/league-tiles.js';
 import {initLeagues, renderLeagues} from './ui/leagues.js';
 import {initPager} from './ui/pager.js';
 import {initStatus, setStatus} from './ui/status.js';
@@ -13,7 +14,7 @@ import {initTeamPicker} from './ui/team-picker.js';
 import {initUpdates} from './update.js';
 import {$, bindBackdrop, dayStart, narrowMQ} from './utils.js';
 
-const load = () => loadSchedule({onLoading: () => setStatus('載入賽程中…'), onChange: render});
+const load = () => loadSchedule({onLoading: () => setStatus('載入賽程中…'), onChange: () => { render(); refreshTiles(); }});
 
 // Select a day. In another month that month is loaded first, then the pages go to the day.
 async function goTo(d, {open = true} = {}){
@@ -50,5 +51,5 @@ narrowMQ.addEventListener('change', () => { render(); showSelected(); });
 renderLeagues();
 render();
 load().then(() => showSelected());
-initPager({onMove: prepareMonth, onArrive: arrive});
+initPager({onMove: prepareMonth, onArrive: page => { arrive(page); if(page === 'leagues') refreshTiles(); }});
 initUpdates();

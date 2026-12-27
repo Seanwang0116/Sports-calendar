@@ -1,11 +1,18 @@
-// The league options in the sidebar.
+// The league options: a list in the panel of wider screens, tiles on phones (league-tiles.js).
 import {LEAGUES} from '../config.js';
 import {saveState, state} from '../state.js';
 import {$, esc} from '../utils.js';
+import {initTiles, renderTiles} from './league-tiles.js';
 import {openTeams} from './team-picker.js';
 
 let load = () => {}, render = () => {};
-export function initLeagues(actions){ ({load, render} = actions); }
+export function initLeagues(actions){
+  ({load, render} = actions);
+  initTiles({onFollow: follow, onOption: setOption});
+}
+
+function follow(key, on){ state.enabled[key] = on; saveState(); renderLeagues(); load(); }
+function setOption(name, on){ state[name] = on; saveState(); renderLeagues(); render(); }
 
 export function renderLeagues(){
   const box = $('#leagueList'); box.textContent = '';
@@ -15,14 +22,12 @@ export function renderLeagues(){
     div.className = 'lg' + (on ? '' : ' off');
     div.style.setProperty('--c', lg.color);
     div.innerHTML = `<label class="lg-main"><input type="checkbox" ${on?'checked':''}><span>${esc(lg.name)}</span></label>`;
-    div.querySelector('input').onchange = e => {
-      state.enabled[lg.key] = e.target.checked; saveState(); renderLeagues(); load();
-    };
+    div.querySelector('input').onchange = e => follow(lg.key, e.target.checked);
     if(on){
       if(lg.kind === 'race'){
         const l = document.createElement('label'); l.className = 'lg-sub';
         l.innerHTML = `<input type="checkbox" ${state[lg.key + 'Main']?'checked':''}>只看排位、衝刺與正賽`;
-        l.querySelector('input').onchange = e => { state[lg.key + 'Main'] = e.target.checked; saveState(); render(); };
+        l.querySelector('input').onchange = e => setOption(lg.key + 'Main', e.target.checked);
         div.append(l);
       }else{
         const b = document.createElement('button'); b.className = 'lg-sub';
@@ -35,10 +40,11 @@ export function renderLeagues(){
       if(lg.highlight){
         const h = document.createElement('label'); h.className = 'lg-sub';
         h.innerHTML = `<input type="checkbox" ${state[lg.key + 'Highlight']?'checked':''}>在日曆上醒目顯示`;
-        h.querySelector('input').onchange = e => { state[lg.key + 'Highlight'] = e.target.checked; saveState(); render(); };
+        h.querySelector('input').onchange = e => setOption(lg.key + 'Highlight', e.target.checked);
         div.append(h);
       }
     }
     box.append(div);
   }
+  renderTiles();
 }

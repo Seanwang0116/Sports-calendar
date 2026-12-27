@@ -58,13 +58,19 @@
     <!-- The third page; on wider screens a panel under its button. -->
     <aside class="page" id="leagueSheet" aria-label="聯賽">
       <div class="sheet-head">
-        <h1>我的賽程日曆</h1>
+        <h1><span class="wide">我的賽程日曆</span><span class="narrow">聯賽</span></h1>
+        <span class="tracked narrow"></span>
         <button class="btn primary" id="sheetDone">完成</button>
       </div>
       <div class="sheet-body">
       <p class="hint">勾選想看的聯賽，比賽時間會自動換成你電腦的當地時間。</p>
       <div class="leagues" id="leagueList"></div>
-      <h2 class="sheet-title">加入日曆</h2>
+      <div id="leagueTiles">
+        <p class="empty" id="noLeagues" hidden>還沒有追蹤任何聯賽。<br>點下面的聯賽就能加入。</p>
+        <div class="tiles" id="myLeagues"></div>
+        <h2 class="sheet-title" id="moreTitle">更多聯賽</h2>
+        <div class="tiles" id="moreLeagues"></div>
+      </div>
       <div class="sheet-links">
         <button class="btn" data-act="sub">日曆訂閱</button>
         <button class="btn" data-act="export">匯出本月 .ics</button>
@@ -86,6 +92,7 @@
 <dialog id="subDlg"><div class="dlg" id="subBody"></div></dialog>
 <dialog id="evDlg"><div class="dlg" id="evBody"></div></dialog>
 <dialog id="dayDlg"><div class="dlg" id="dayBody"></div></dialog>
+<dialog id="lgDlg"><div class="dlg" id="lgBody"></div></dialog>
 <dialog id="teamDlg">
   <div class="dlg">
     <h3 id="teamTitle"></h3>
@@ -101,7 +108,7 @@
 
 <script>
 // Browsers refuse to load modules from file://, so say so instead of showing an empty page.
-if(location.protocol === 'file:') document.getElementById('status').textContent = '這個頁面不能直接用檔案開啟。請在專案資料夾執行 python3 -m http.server，再用瀏覽器開啟 http://localhost:8000。';
+if(location.protocol === 'file:') document.querySelector('.status').textContent = '這個頁面不能直接用檔案開啟。請在專案資料夾執行 python3 -m http.server，再用瀏覽器開啟 http://localhost:8000。';
 </script>
 <script type="module" src="js/main.js"></script>
 </body>

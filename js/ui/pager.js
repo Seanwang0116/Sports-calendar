@@ -109,6 +109,13 @@ function drag(e){
   place();
 }
 
+// Leaves the finger to someone else (league-tiles.js), unless the pages already follow it.
+export function yieldTouch(){
+  if(touch?.dragging) return false;
+  touch = null;
+  return true;
+}
+
 function onStart(e){
   if(e.touches.length > 1){ letGo(false, e); return; }
   touch = null;

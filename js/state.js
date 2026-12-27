@@ -4,7 +4,8 @@ import {dayStart} from './utils.js';
 function defaultState(){
   return {
     enabled:{nba:true, mlb:true, f1:true, motogp:true, epl:true, laliga:true},
-    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, uclHighlight:true
+    teams:{}, teamNames:{}, f1Main:true, f1Highlight:true, motogpMain:true, motogpHighlight:true, uclHighlight:true,
+    order:[],   // league keys as the user arranged them; league-tiles.js adds the missing ones
   };
 }
 
@@ -26,5 +27,5 @@ export const app = {
   failed: [],            // one message per league that did not load
   blocked: false,        // every request was refused, so the network is the likely cause
   selected: dayStart(today),   // the day whose games are shown, or at the top of the list
-  page: 'list',          // on phones: list or month
+  page: 'list',          // on phones: list, month or leagues
 };
