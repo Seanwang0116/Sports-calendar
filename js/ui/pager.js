@@ -2,6 +2,7 @@
 // thumb on the tab bar. `pos` is where both are: 0 list, 1 month, 2 leagues, or anything between.
 import {app} from '../state.js';
 import {$, narrowMQ} from '../utils.js';
+import * as tabBar from './tab-bar.js';
 
 const PAGES = ['list', 'month', 'leagues'];   // in the order of the tabs
 const EDGE = 24;                   // iOS uses swipes from the edge to go back
@@ -32,17 +33,19 @@ function place(){
   knob.style.transform = thumbAt(pos);
 }
 
-const lift = on => bar.classList.toggle('lift', on);
 const light = i => tabs.forEach((b, n) => b.classList.toggle('on', n === i));
 
 // A spring without bounce, `t` seconds after it was let go.
 const springAt = (from, to, speed, t) => to + (from - to + (speed + SPRING*(from - to))*t) * Math.exp(-SPRING*t);
 
+// Where the pages are now, also while the spring moves them.
+const now = () => run ? springAt(run.from, home, run.speed, (run.moves[0].currentTime || 0) / 1000) : pos;
+const lift = on => tabBar.lift(on, now);
+
 // Stops the spring where it is.
 function stop(){
   if(!run) return;
-  const t = (run.moves[0].currentTime || 0) / 1000;
-  pos = springAt(run.from, home, run.speed, t);
+  pos = now();
   place();
   run.moves.forEach(m => m.cancel());
   run = null;
@@ -60,6 +63,7 @@ function rest(){
 // Lets go: the pages carry on at `speed` (pages per second) and settle on page `to`.
 function settle(to, speed = 0){
   stop();
+  if(to !== home) tabBar.expand();
   home = to;
   app.page = PAGES[to];
   tabs.forEach(b => b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
