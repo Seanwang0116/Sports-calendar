@@ -1,36 +1,35 @@
-// The two pages of the phone layout lie side by side and follow the finger, and so does the glass
-// thumb on the tab bar. `pos` is where the pages are (0 list, 1 month); `thumb` is where the thumb
-// is, which can also go to the third tab, the league options.
+// The three pages of the phone layout lie side by side and follow the finger, and so does the glass
+// thumb on the tab bar. `pos` is where both are: 0 list, 1 month, 2 leagues, or anything between.
 import {app} from '../state.js';
 import {$, narrowMQ} from '../utils.js';
 
-const PAGES = ['list', 'month'];   // in the order of the tabs
+const PAGES = ['list', 'month', 'leagues'];   // in the order of the tabs
 const EDGE = 24;                   // iOS uses swipes from the edge to go back
 const SPRING = 17;                 // higher stops sooner
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-const pages = [$('#listPage'), $('#monthPage')];
+const pages = [$('#listPage'), $('#monthPage'), $('#leagueSheet')], LAST = pages.length - 1;
 const bar = $('.tabs'), knob = $('.thumb'), tabs = [...bar.querySelectorAll('button')];
 
 let onMove = () => {}, onArrive = () => {};
-let pos = 0, thumb = 0;
+let pos = 0;
 let home = 0;            // the page that is shown, or that the pages are moving to
-let touch = null;        // the finger: {onBar, dragging, grabbed, x, y, pos, thumb, lag, track}
-let run = null;          // the spring: {from, thumbFrom, speed, thumbSpeed, moves}
+let touch = null;        // the finger: {onBar, dragging, grabbed, x, y, pos, lag, track}
+let run = null;          // the spring: {from, speed, moves}
 let ignoreClickUntil = 0;
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 // Past the ends the pages give way less and less.
-const stretch = (n, max) => {
-  const over = n < 0 ? -n : Math.max(0, n - max), soft = 1 - 1/(over*.55 + 1);
-  return n < 0 ? -soft : n > max ? max + soft : n;
+const stretch = n => {
+  const over = n < 0 ? -n : Math.max(0, n - LAST), soft = 1 - 1/(over*.55 + 1);
+  return n < 0 ? -soft : n > LAST ? LAST + soft : n;
 };
 const pageAt = (i, p) => `translateX(${(i - p) * 100}%)`;
-const thumbAt = p => `translateX(${p * 100}%)`;
+const thumbAt = p => `translateX(${clamp(p, -.06, LAST + .06) * 100}%)`;
 
 function place(){
   pages.forEach((page, i) => { page.style.transform = pageAt(i, pos); });
-  knob.style.transform = thumbAt(thumb);
+  knob.style.transform = thumbAt(pos);
 }
 
 const lift = on => bar.classList.toggle('lift', on);
@@ -44,7 +43,6 @@ function stop(){
   if(!run) return;
   const t = (run.moves[0].currentTime || 0) / 1000;
   pos = springAt(run.from, home, run.speed, t);
-  thumb = springAt(run.thumbFrom, home, run.thumbSpeed, t);
   place();
   run.moves.forEach(m => m.cancel());
   run = null;
@@ -53,30 +51,29 @@ function stop(){
 function rest(){
   run?.moves.forEach(m => m.cancel());
   run = null;
-  pos = thumb = home;
+  pos = home;
   place(); lift(false); light(home);
   pages.forEach((page, i) => { page.inert = i !== home; });
   onArrive(PAGES[home]);
 }
 
 // Lets go: the pages carry on at `speed` (pages per second) and settle on page `to`.
-function settle(to, speed = 0, thumbSpeed = speed){
+function settle(to, speed = 0){
   stop();
   home = to;
   app.page = PAGES[to];
-  tabs.forEach(b => b.dataset.page && b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
+  tabs.forEach(b => b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
   pages[to].inert = false;
   light(to);
-  if(calm.matches || !narrowMQ.matches || (pos === to && thumb === to)) return rest();
-  const tame = (from, v) => clamp(v, -SPRING*Math.abs(from - to), SPRING*Math.abs(from - to));   // no overshoot
-  speed = tame(pos, speed); thumbSpeed = tame(thumb, thumbSpeed);
+  if(calm.matches || !narrowMQ.matches || pos === to) return rest();
+  const from = pos, most = SPRING*Math.abs(from - to);
+  speed = clamp(speed, -most, most);   // no overshoot
   const steps = 40, duration = 640;
-  const move = (el, css) => el.animate(Array.from({length: steps + 1}, (_, n) => ({transform: css(n === steps ? null : n/steps*duration/1000)})), {duration, fill:'both'});
-  const at = (from, v) => t => t === null ? to : springAt(from, to, v, t);
-  const page = at(pos, speed), knobAt = at(thumb, thumbSpeed);
+  const path = Array.from({length: steps + 1}, (_, n) => n === steps ? to : springAt(from, to, speed, n/steps*duration/1000));
+  const move = (el, css) => el.animate(path.map(p => ({transform: css(p)})), {duration, fill:'both'});
   // Transforms on their own run off the main thread, so they stay smooth while the page is busy.
-  const moves = [...pages.map((el, i) => move(el, t => pageAt(i, page(t)))), move(knob, t => thumbAt(knobAt(t)))];
-  const mine = run = {from: pos, thumbFrom: thumb, speed, thumbSpeed, moves};
+  const moves = [...pages.map((el, i) => move(el, p => pageAt(i, p))), move(knob, thumbAt)];
+  const mine = run = {from, speed, moves};
   setTimeout(() => { if(run === mine) lift(false); }, 170);
   moves[0].onfinish = () => { if(run === mine) rest(); };
 }
@@ -89,28 +86,25 @@ export function showPage(page){
   settle(to);
 }
 
-// Tells how fast the finger moved just before it left.
+// How fast the pages moved just before the finger left.
 function speedOf(track, now){
   const recent = track.filter(s => now - s.time < 90);
-  if(recent.length < 2) return [0, 0];
-  const a = recent[0], b = recent.at(-1), s = Math.max(8, b.time - a.time) / 1000;
-  return [(b.pos - a.pos)/s, (b.thumb - a.thumb)/s];
+  if(recent.length < 2) return 0;
+  const a = recent[0], b = recent.at(-1);
+  return (b.pos - a.pos) / Math.max(8, b.time - a.time) * 1000;
 }
+
+// Where the thumb would be with its middle under the finger.
+const tabUnder = x => (x - bar.getBoundingClientRect().left)/knob.offsetWidth - .5;
 
 function drag(e){
   const {clientX: x} = e.touches[0];
   if(touch.onBar){
-    const wide = knob.offsetWidth;
     if(Math.abs(touch.lag) > .5) touch.lag *= .8;   // started on another tab: the thumb catches up
-    const want = (x - bar.getBoundingClientRect().left)/wide - .5 + touch.lag;
-    thumb = stretch(want, tabs.length - 1);
-    pos = clamp(thumb, 0, 1);
-    light(clamp(Math.round(thumb), 0, tabs.length - 1));
-  }else{
-    pos = stretch(touch.pos - (x - touch.x)/innerWidth, 1);
-    thumb = clamp(pos, 0, 1);
-  }
-  touch.track.push({time: e.timeStamp, pos, thumb});
+    pos = stretch(tabUnder(x) + touch.lag);
+    light(clamp(Math.round(pos), 0, LAST));
+  }else pos = stretch(touch.pos - (x - touch.x)/innerWidth);
+  touch.track.push({time: e.timeStamp, pos});
   if(touch.track.length > 12) touch.track.shift();
   place();
 }
@@ -148,7 +142,7 @@ function onTouchMove(e){
     if(touch.onBar){
       if(Math.abs(dx) < 6) return;
       stop();
-      touch.lag = thumb - ((x - bar.getBoundingClientRect().left)/knob.offsetWidth - .5);
+      touch.lag = pos - tabUnder(x);
     }else{
       if(Math.hypot(dx, dy) < 12) return;
       if(Math.abs(dx) < Math.abs(dy)){ touch = null; return; }   // scrolling
@@ -168,15 +162,10 @@ function letGo(done, e){
   if(!t.dragging){ if(t.onBar && !run) lift(false); return; }
   ignoreClickUntil = e.timeStamp + 400;
   if(!done || t.grabbed) return settle(home);
-  const [speed, thumbSpeed] = speedOf(t.track, e.timeStamp);
-  if(!t.onBar){
-    const ahead = pos + speed*.25 - home;
-    return settle(Math.abs(ahead) > .25 ? clamp(home + Math.sign(ahead), 0, 1) : home, speed);
-  }
-  const tab = clamp(Math.round(thumb + thumbSpeed*.1), 0, tabs.length - 1);
-  if(tab < PAGES.length) return settle(tab, speed, thumbSpeed);
-  settle(home);
-  tabs[tab].click();   // the league options
+  const speed = speedOf(t.track, e.timeStamp);
+  if(t.onBar) return settle(clamp(Math.round(pos + speed*.1), 0, LAST), speed);
+  const ahead = pos + speed*.25 - home;   // one page at a time, however hard the swipe
+  settle(Math.abs(ahead) > .25 ? clamp(home + Math.sign(ahead), 0, LAST) : home, speed);
 }
 
 // Zoomed in, a finger moves around the page instead.
@@ -190,14 +179,14 @@ export function initPager(actions){
     if(e.isTrusted && e.timeStamp < ignoreClickUntil){ e.stopPropagation(); e.preventDefault(); }
   }, true);
   window.visualViewport?.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', zoomed()));
-  tabs.forEach(b => { if(b.dataset.page) b.addEventListener('click', () => showPage(b.dataset.page)); });
+  tabs.forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
 
-  // Wider screens show one page only.
+  // Wider screens show one page only, and the league options as a panel.
   const fit = () => {
     touch = null;
     settle(home);
     if(run) rest();
-    if(!narrowMQ.matches){ pages.forEach(p => { p.style.transform = ''; }); pages[0].inert = false; }
+    if(!narrowMQ.matches) pages.forEach(p => { p.style.transform = ''; p.inert = false; });
   };
   narrowMQ.addEventListener('change', fit);
   fit();

@@ -1,23 +1,22 @@
-// The league options: a sheet from the bottom on phones, a panel under its button on wider screens.
+// The league options on wider screens: a panel under its button. On phones they are a page (pager.js).
 import {$, narrowMQ} from '../utils.js';
 
 const root = document.documentElement;
 const isOpen = () => root.classList.contains('sheet-open');
-const openers = document.querySelectorAll('[data-act="leagues"]');
-let opener = null;
+const opener = $('.actions [data-act="leagues"]');
 
 function setOpen(open){
   if(open === isOpen()) return;
   root.classList.toggle('sheet-open', open);
-  $('main').inert = open;   // keep the keyboard and screen reader inside the sheet
-  openers.forEach(b => b.setAttribute('aria-expanded', String(open)));
-  (open ? $('#sheetDone') : opener)?.focus({preventScroll:true});
+  $('#listPage').inert = open;   // keep the keyboard and screen reader inside the panel
+  opener.setAttribute('aria-expanded', String(open));
+  (open ? $('#sheetDone') : opener).focus({preventScroll:true});
 }
 
 export const closeSheet = () => setOpen(false);
 
 export function initLeagueSheet(){
-  openers.forEach(b => b.onclick = () => { opener = b; setOpen(true); });
+  opener.onclick = () => setOpen(true);
   $('#sheetDone').onclick = closeSheet;
   $('#scrim').onclick = closeSheet;
   document.addEventListener('keydown', e => {

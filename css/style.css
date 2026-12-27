@@ -87,7 +87,7 @@ aside,.grid,dialog{-webkit-backdrop-filter:blur(28px) saturate(1.25);backdrop-fi
     mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
   .hero::after{padding:1.4px}
 }
-/* The league options: a panel under its button. Phones turn it into a sheet from the bottom. */
+/* The league options: a panel under its button. On phones they are the third page. */
 aside{position:fixed;z-index:4;top:76px;right:28px;width:340px;max-height:calc(100vh - 100px);display:flex;flex-direction:column;background:var(--sheet);border-radius:30px;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop);
   visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .2s,transform .2s,visibility 0s .2s}
 .sheet-open aside{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .2s}
@@ -102,7 +102,7 @@ aside h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
 .sheet-title{margin:22px 6px 8px;font-size:15px;font-weight:600}
 .sheet-links{display:flex;gap:8px;flex-wrap:wrap}
 .sheet-links .btn{flex:1 1 auto}
-@media (min-width:721px){.sheet-title,.sheet-links{display:none}}   /* the same buttons are at the top right */
+@media (min-width:721px){.sheet-title,.sheet-links,aside .ver{display:none}}   /* the same buttons are at the top right */
 .hint{margin:0 6px 16px;color:var(--muted);font-size:13px}
 .leagues{border-radius:20px;background:var(--soft);box-shadow:inset 0 0 0 .5px var(--hairline);overflow:hidden}
 .lg{padding:10px 14px}
@@ -307,16 +307,17 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
 @media (max-width:1080px){.split{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}}
 @media (max-width:900px){.cell{padding-left:2px;padding-right:2px}.counts{grid-template-columns:1fr}.session{gap:4px;padding:0 0 0 4px;letter-spacing:-.02em}}
 
-/* Phone: the dates float at the top, the pages at the bottom, and the league options are a sheet. */
+/* Phone: the dates float at the top, the pages at the bottom, and the league options are a page. */
 @media (max-width:720px){
-  /* Two pages side by side; pager.js moves them. Each one scrolls by itself. */
+  /* Three pages side by side; pager.js moves them. Each one scrolls by itself. */
   main{position:fixed;inset:0;min-height:0;padding:0;overflow:hidden}
   .page,#monthPage{display:block;position:absolute;inset:0;will-change:transform}
+  #leagueSheet{display:flex;transform:translateX(200%)}
   #monthPage{transform:translateX(100%)}
   .scroll{height:100%;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(env(safe-area-inset-bottom,0px) + 104px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;
     -webkit-mask:var(--fade);mask:var(--fade)}
   .scroll::-webkit-scrollbar{display:none}
-  html:not(.zoomed) :is(.scroll,.month){touch-action:pan-y pinch-zoom}   /* sideways swipes are for pager.js */
+  html:not(.zoomed) :is(.scroll,.month,.sheet-head,.sheet-body){touch-action:pan-y pinch-zoom}   /* sideways swipes are for pager.js */
   /* The list fades out behind the date bar, the calendar page only behind the phone's status bar. */
   #listPage .scroll{--end:calc(env(safe-area-inset-top,0px) + var(--bar,65px));--fade:linear-gradient(transparent calc(var(--end) - 46px), #000 calc(var(--end) - 10px));
     padding-top:calc(var(--end) + 20px);scroll-padding-top:calc(var(--end) + 10px)}   /* --bar comes from date-picker.js */
@@ -368,9 +369,13 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .lift .thumb::after{opacity:1;transform:scale(1.1,1.24)}
   .lift .on svg{transform:scale(1.08)}
 
-  aside{top:auto;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:auto;max-height:min(80vh,680px);border-radius:32px;opacity:1;
-    transform:translateY(calc(100% + 60px));transition:transform .32s cubic-bezier(.2,.8,.25,1),visibility 0s .32s}
-  .sheet-open aside{transition:transform .32s cubic-bezier(.2,.8,.25,1)}
+  aside{z-index:auto;width:auto;max-height:none;padding-top:calc(env(safe-area-inset-top,0px) + 8px);border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;visibility:visible;opacity:1;transition:none}
+  .sheet-head{padding:14px 20px 8px}
+  aside h1{font-size:28px;letter-spacing:-.02em}
+  #sheetDone{display:none}
+  .sheet-body{margin:0;padding:6px 14px calc(env(safe-area-inset-bottom,0px) + 104px);scrollbar-width:none;--fade:linear-gradient(transparent, #000 8px)}
+  .sheet-body::-webkit-scrollbar{display:none}
+  .leagues{background:var(--card);border-radius:26px;box-shadow:inset 0 0 0 .75px var(--edge),var(--lens),0 22px 44px -20px var(--drop)}
   .source{display:none}
   .lg{padding:5px 14px}
   .lg-main,label.lg-sub{min-height:44px}

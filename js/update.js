@@ -1,6 +1,8 @@
 // Loads a new version of the site. The home-screen app has no reload button and iOS brings back
 // the page it had in memory, so check on opening and each time the page returns to the screen.
 import {APP_VERSION, HOSTED} from './config.js';
+import {app} from './state.js';
+import {narrowMQ} from './utils.js';
 
 const TRIED = 'my-sports-calendar-update';   // the version this tab last reloaded for
 const root = new URL('./', location.href);
@@ -19,7 +21,8 @@ async function refetchModules(url, seen = new Set()){
   await Promise.all([...code.matchAll(/from '(\.[^']+)'/g)].map(m => refetchModules(new URL(m[1], url).href, seen)));
 }
 
-const busy = () => document.hidden || !!document.querySelector('dialog[open], .sheet-open');
+// Not while the user is choosing something.
+const busy = () => document.hidden || (narrowMQ.matches && app.page === 'leagues') || !!document.querySelector('dialog[open], .sheet-open');
 
 async function check(){
   if(busy()) return;

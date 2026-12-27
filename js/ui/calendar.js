@@ -48,8 +48,8 @@ export function render(){
   }
   if(!narrowMQ.matches){ panel.textContent = ''; renderWide(cal); return; }
   renderList(cal, count);
-  drawDay();
-  if(app.page === 'month') showSelected();   // keeps the list at the same day
+  if(app.page === 'list') drawDay();
+  else showSelected();   // also keeps the list, out of sight, at the same day
 }
 
 // Draws the selected day on the calendar page.
