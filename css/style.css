@@ -20,7 +20,7 @@
   --drop:rgba(40,46,66,.34); --node:#797A7C; --halo:rgba(255,255,255,.6);
   /* amber marks the time; switches and links use the control colour */
   --accent:#7F5D35; --accent-ink:#FFFFFF; --control:#3F4145; --control-ink:#FFFFFF; --main:linear-gradient(#4A4B4F, #2C2D30); --main-ink:#FFFFFF;
-  --stain:46%; --mark:62%; --near:81%; --far:65%; --switch-off:rgba(110,114,124,.30); --knob:#FFFFFF;
+  --mark:62%; --near:81%; --far:65%; --switch-off:rgba(110,114,124,.30); --knob:#FFFFFF;
   --err:#9C2A1E; --ok:#1B6B45; --solid:#F4F5F6;
 }
 @media (prefers-color-scheme: dark){
@@ -37,7 +37,7 @@
     --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
     --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
     --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
-    --stain:44%; --mark:38%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+    --mark:38%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
     --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
   }
 }
@@ -57,7 +57,7 @@
   --edge:rgba(255,255,255,.30); --hairline:rgba(255,255,255,.14); --line:rgba(255,255,255,.17);
   --drop:rgba(0,0,0,.50); --node:#BDBEBE; --halo:rgba(255,255,255,.10);
   --accent:#E7CCAE; --accent-ink:#2A2521; --control:#E7CCAE; --control-ink:#2A2521; --main:linear-gradient(#FFFFFF, #DCDDE0); --main-ink:#212222;
-  --stain:44%; --mark:38%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
+  --mark:38%; --near:54%; --far:30%; --switch-off:rgba(255,255,255,.20); --knob:#FFFFFF;
   --err:#FFB4A6; --ok:#8FE0B4; --solid:#2E3033;
 }
 
@@ -177,9 +177,10 @@ main{padding:24px 28px 40px;min-width:0;min-height:100vh}
 .date small{font-size:12px;font-weight:500;line-height:1.2}
 .date b{font-size:20px;font-weight:600;line-height:1.2}
 .date.none b,.date.out b{font-weight:500;opacity:.62}
-.date[aria-current="date"] b{color:var(--accent)}
+.date[aria-current="date"] small{font-weight:700;color:var(--accent)}
+.date[aria-current="date"] b{min-width:34px;margin-top:1px;padding:0 6px;border-radius:99px;font-weight:700;line-height:26px;color:var(--accent-ink);background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px -4px var(--accent)}
 .date[aria-pressed="true"]{background:var(--btn);box-shadow:var(--lens),inset 0 0 0 .75px var(--edge),0 8px 18px -10px var(--drop)}
-.date[aria-pressed="true"] b{opacity:1;color:var(--ink)}
+.date[aria-pressed="true"] b{opacity:1}
 
 /* list view: the date is a heading, the games hang on a timeline */
 .list{display:flex;flex-direction:column;gap:34px;overflow-anchor:none}   /* calendar.js keeps the place itself */
@@ -249,11 +250,11 @@ main{padding:24px 28px 40px;min-width:0;min-height:100vh}
 
 /* Stained glass for highlighted leagues: one colour each, lit from the top right corner,
    clearer towards the right (--near to --far) where there is little text. */
-[data-lg=f1]{--hue:#C8372F}
-[data-lg=motogp]{--hue:#2F78C8}
-[data-lg=ucl]{--hue:#6B52A6}
+[data-lg=f1]{--hue:#B01E1C}
+[data-lg=motogp]{--hue:#1A5CB0}
+[data-lg=ucl]{--hue:#553A9C}
 .stained .names i{opacity:.8}
-.stained{--lit:color-mix(in oklab, var(--hue) 78%, #5B4A48);--deep:color-mix(in oklab, var(--hue) var(--stain), #1B1C20)}
+.stained{--lit:color-mix(in oklab, var(--hue) 88%, #3A2E30);--deep:color-mix(in oklab, var(--hue) 54%, #141519)}
 .stained{color:#fff;--ink:#fff;--muted:rgba(255,255,255,.86);--hover:rgba(255,255,255,.06);--line:rgba(255,255,255,.20);
   --rim:conic-gradient(from 300deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 14%, rgba(255,255,255,.12) 30%, color-mix(in srgb, var(--lit) 60%, white) 42%, rgba(255,255,255,.85) 52%, rgba(255,255,255,.18) 64%, rgba(255,255,255,.12) 80%, rgba(255,255,255,.5) 93%, rgba(255,255,255,.95));
   background:radial-gradient(70% 85% at 100% 0%, color-mix(in srgb, var(--lit) 76%, transparent), transparent 72%),radial-gradient(60% 70% at 0% 108%, color-mix(in srgb, var(--lit) 56%, transparent), transparent 74%),linear-gradient(115deg, color-mix(in srgb, var(--deep) var(--near), transparent) 25%, color-mix(in srgb, var(--deep) var(--far), transparent) 85%);
@@ -340,6 +341,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .weeks.all .week{--top:31px;margin-top:3px;min-height:max(44px, calc(var(--top) + 3px + var(--rows)*var(--slot)))}
   .weeks.all .date{padding-top:5px}
   .weeks.all .date b{font-size:17px}
+  .weeks.all .date[aria-current="date"] b{margin-top:-2px;line-height:24px}
   [data-page="month"] .month{position:relative;top:0}
   [data-page="month"] main::before{--end:calc(env(safe-area-inset-top,0px) + 10vh + 54px)}
 
