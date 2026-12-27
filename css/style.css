@@ -168,8 +168,8 @@ main{padding:24px 28px 40px;min-width:0;min-height:100vh}
 .counts > span{white-space:nowrap}
 .counts b{font-weight:600;color:var(--ink)}
 /* Days and ribbons share one grid row; a ribbon hangs below the dates, in line --y of its week. */
-.ribbon{grid-row:1;z-index:1;align-self:start;height:21px;margin:calc(var(--top) + var(--y)*var(--slot)) 3px 0;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.ribbon.tiny{padding:0 3px;text-align:center}
+.ribbon{grid-row:1;z-index:1;align-self:start;height:21px;margin:calc(var(--top) + var(--y)*var(--slot)) 3px 0;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;line-height:21px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}   /* a name that does not fit starts at the left */
+.ribbon.tiny{padding:0 3px}
 .ribbon b{font-weight:800}
 
 /* the dates at the top on phones */
