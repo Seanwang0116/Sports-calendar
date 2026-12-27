@@ -9,7 +9,7 @@ import {icon} from './icons.js';
 import {yieldTouch} from './pager.js';
 import {openTeams} from './team-picker.js';
 
-const HOLD = 350, SLOP = 8, MOVE = 280;   // ms, px, ms
+const HOLD = 350, SLOP = 8, MOVE = 400;   // ms, px, ms
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const grid = $('#myLeagues'), more = $('#moreLeagues'), scroller = $('.sheet-body');
 
@@ -56,7 +56,7 @@ function glide(before, except){
     const a = before.get(x.dataset.key), b = after[i], size = a.width / b.width;
     const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
     if(Math.abs(dx) + Math.abs(dy) < .5 && size === 1) return;
-    glides.set(x, x.animate([{transform:`translate(${dx}px,${dy}px) scale(${size})`}, {transform:'none'}], {duration:MOVE, easing:'cubic-bezier(.2,.8,.25,1)'}));
+    glides.set(x, x.animate([{transform:`translate(${dx}px,${dy}px) scale(${size})`}, {transform:'none'}], {duration:MOVE, easing:'cubic-bezier(.3,1.35,.5,1)'}));
   });
 }
 
@@ -199,7 +199,7 @@ function follow(){
   const far = s => Math.hypot(s.x - x, s.y - y);
   const at = [...grid.children].indexOf(tile), to = slots.reduce((best, s, i) => far(s) < far(slots[best]) - 6 ? i : best, at);
   if(to !== at) shift(at, to);
-  tile.style.transform = `translate(${x - tile.offsetLeft}px,${y - tile.offsetTop}px) scale(1.06)`;
+  tile.style.transform = `translate(${x - tile.offsetLeft}px,${y - tile.offsetTop}px)`;
   sort.frame = requestAnimationFrame(follow);
 }
 

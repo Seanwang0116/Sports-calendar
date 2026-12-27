@@ -410,9 +410,13 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .other svg{width:23px;height:23px;margin:0}
   .other b{flex:1;font-size:16px;font-weight:600}
   .other span{font-size:21px;font-weight:300;line-height:1}
-  .tile.press{scale:.97}
+  /* Held down, a tile draws in; then it springs up, and bounces once when it lands. */
+  .tile.press{scale:.93;transition:scale .3s cubic-bezier(.3,0,.4,1) .06s}
   .tile.held,.tile.dropped{z-index:2}
-  .tile.held{filter:brightness(1.12) drop-shadow(0 16px 18px var(--drop));will-change:transform}
+  .tile.held{scale:1.06;filter:brightness(1.12) drop-shadow(0 16px 18px var(--drop));will-change:transform,scale;animation:pop .56s ease-in-out}
+  .tile.dropped{animation:land .4s ease-in-out}
+  @keyframes pop{0%{scale:.93} 28%{scale:1.13} 52%{scale:1.03} 76%{scale:1.072} 100%{scale:1.06}}
+  @keyframes land{0%{scale:1.06} 45%{scale:.965} 75%{scale:1.012} 100%{scale:1}}
   #noLeagues{margin:0;padding:30px 20px}
   #lgBody h3{display:flex;align-items:center;gap:10px}
   #lgBody svg{width:26px;height:26px}
