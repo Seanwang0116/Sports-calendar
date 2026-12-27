@@ -8,6 +8,7 @@ export function bindBackdrop(dlg){ dlg.addEventListener('click', e => { if(e.tar
 export const pad = n => String(n).padStart(2,'0');
 export const ymd = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
 export const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+export const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const sameDay = (a,b) => a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
 export const dayKey = d => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 export const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;

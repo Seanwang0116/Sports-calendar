@@ -1,23 +1,27 @@
-// On phones the league options slide up from the bottom. On wider screens they are the sidebar.
+// The league options: a sheet from the bottom on phones, a panel under its button on wider screens.
 import {$, narrowMQ} from '../utils.js';
 
 const root = document.documentElement;
 const isOpen = () => root.classList.contains('sheet-open');
+const openers = document.querySelectorAll('[data-act="leagues"]');
+let opener = null;
 
 function setOpen(open){
   if(open === isOpen()) return;
   root.classList.toggle('sheet-open', open);
   $('main').inert = open;   // keep the keyboard and screen reader inside the sheet
-  $('#leaguesBtn').setAttribute('aria-expanded', String(open));
-  (open ? $('#sheetDone') : $('#leaguesBtn')).focus({preventScroll:true});
+  openers.forEach(b => b.setAttribute('aria-expanded', String(open)));
+  (open ? $('#sheetDone') : opener)?.focus({preventScroll:true});
 }
 
+export const closeSheet = () => setOpen(false);
+
 export function initLeagueSheet(){
-  $('#leaguesBtn').onclick = () => setOpen(true);
-  $('#sheetDone').onclick = () => setOpen(false);
-  $('#scrim').onclick = () => setOpen(false);
+  openers.forEach(b => b.onclick = () => { opener = b; setOpen(true); });
+  $('#sheetDone').onclick = closeSheet;
+  $('#scrim').onclick = closeSheet;
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape' && !document.querySelector('dialog[open]')) setOpen(false);
+    if(e.key === 'Escape' && !document.querySelector('dialog[open]')) closeSheet();
   });
-  narrowMQ.addEventListener('change', () => setOpen(false));
+  narrowMQ.addEventListener('change', closeSheet);
 }

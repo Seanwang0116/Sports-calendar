@@ -1,6 +1,7 @@
 // Details of one event.
 import {LG, WD} from '../config.js';
 import {eventMins} from '../data/normalize.js';
+import {exportEvent} from '../export-ics.js';
 import {$, bindBackdrop, esc, hm, isLate, utcStamp} from '../utils.js';
 
 function gcalLink(e){
@@ -25,10 +26,11 @@ export function openEvent(e){
     ${e.note ? `<p class="muted">狀態：<span class="num" style="font-size:16px;color:var(--ink)">${esc(e.note)}</span></p>` : ''}
     <div class="dlg-actions">
       <button class="btn" data-close>關閉</button>
+      <button class="btn" data-ics>加入 iPhone／Mac 日曆</button>
       <a class="btn primary" target="_blank" rel="noopener" href="${esc(gcalLink(e))}">加入 Google 日曆</a>
     </div>`;
   body.querySelector('[data-close]').onclick = () => $('#evDlg').close();
-  if($('#dayDlg').open) $('#dayDlg').close();
+  body.querySelector('[data-ics]').onclick = () => exportEvent(e);
   $('#evDlg').showModal();
 }
 

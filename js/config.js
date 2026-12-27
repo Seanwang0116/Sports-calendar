@@ -1,6 +1,6 @@
 // Constants shared by the whole page.
 
-// `highlight` leagues can stand out on the calendar, in the colour [data-lg] sets in style.css.
+// `highlight` leagues can stand out, in the colour [data-lg] sets in style.css.
 export const LEAGUES = [
   {key:'nba', icon:'🏀',    name:'NBA',     sport:'basketball', league:'nba',            color:'#E0612B', dur:150, kind:'us'},
   {key:'mlb', icon:'⚾',    name:'MLB',     sport:'baseball',   league:'mlb',            color:'#2F62B3', dur:180, kind:'us'},
@@ -19,7 +19,7 @@ export const LEAGUES = [
 export const LG = Object.fromEntries(LEAGUES.map(l=>[l.key,l]));
 export const API = 'https://site.api.espn.com/apis/site/v2/sports';
 export const STORE = 'my-sports-calendar-v1';
-export const APP_VERSION = '2.0';
+export const APP_VERSION = '2.1';
 export const APP_DATE = '2026-12-27';
 
 // Same-origin copy of the ESPN data, written by build_ics.py. The iOS home-screen app

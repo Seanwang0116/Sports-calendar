@@ -1,71 +1,134 @@
-// The month, as a grid or a list.
+// The schedule. Phones show the month as a list, or as a calendar with one day below it.
+// Wider screens show the calendar and the day side by side.
 import {LEAGUES, LG, WD} from '../config.js';
 import {visibleEvents} from '../data/schedule.js';
 import {app, state} from '../state.js';
-import {$, addDays, dayKey, gridRange, narrowMQ, sameDay} from '../utils.js';
-import {openDay} from './day-dialog.js';
+import {$, addDays, dayKey, dayStart, gridRange, hm, narrowMQ, sameDay} from '../utils.js';
+import {clearPicker, dayLabel, markDay, renderPicker} from './date-picker.js';
 import {dayList, todayList} from './day-list.js';
-import {evButton, isHl} from './event-button.js';
+import {isHl} from './event-button.js';
+import {ribbonHtml, rowsAt, weekRibbons} from './ribbons.js';
 import {renderStatus} from './status.js';
 
+const MAX_SESSIONS = 4;            // in one cell of the wide calendar
 const collapsedDays = new Set();   // days the user collapsed by hand
 const expandedDays = new Set();    // past days the user expanded by hand
-let todayBlock = null;             // the part of the list that follows the clock: {sec, key, update}
+let todayBlock = null;             // the part of the page that follows the clock: {sec, update}
+let drawnOn = '';                  // the day on which the page was last drawn
+let drawnMonth = null;             // and the month it showed
+let held = false;                  // keep the selected day until the user scrolls
 
-function currentView(){ return narrowMQ.matches ? 'list' : state.view; }
+let goTo = () => {};
+export function initCalendar(actions){ ({goTo} = actions); }
+
+const onListPage = () => narrowMQ.matches && app.page === 'list';
 
 export function render(){
   const y = app.cursor.getFullYear(), m = app.cursor.getMonth();
   $('#monthTitle').innerHTML = `<span class="num mnum">${m+1}</span><span class="mlabel">月</span><span class="num myear">${y}</span>`;
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+  document.documentElement.dataset.page = app.page;
+  document.querySelectorAll('.tabs [data-page]').forEach(b => b.setAttribute('aria-current', b.dataset.page === app.page ? 'page' : 'false'));
 
   const cal = $('#calendar');
   todayBlock = null;
+  drawnOn = dayKey(new Date());
+  if(drawnMonth !== app.cursor){ drawnMonth = app.cursor; held = true; }   // a new month moves the page by itself
   const vis = visibleEvents();
-  const inMonth = vis.filter(e => e.date.getMonth()===m && e.date.getFullYear()===y);
-  renderStatus(inMonth.length);
+  const count = vis.filter(e => e.date.getMonth()===m && e.date.getFullYear()===y).length;
+  renderStatus(count);
+  const byDay = new Map();
+  for(const e of vis){ const k = dayKey(e.date); if(!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(e); }
 
+  if(narrowMQ.matches) renderPicker(byDay, goTo); else clearPicker();
   if(!LEAGUES.some(l => state.enabled[l.key])){
     cal.innerHTML = `<div class="empty">勾選至少一個聯賽，賽程就會出現在這裡。</div>`;
     return;
   }
-  const byDay = new Map();
-  for(const e of vis){ const k = dayKey(e.date); if(!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(e); }
-
-  if(currentView() === 'grid') renderGrid(cal, byDay);
-  else renderList(cal, byDay, inMonth.length);
+  if(onListPage()) renderList(cal, byDay, count);
+  else if(narrowMQ.matches) cal.replaceChildren(...dayPanel(byDay));
+  else renderWide(cal, byDay);
 }
 
-function renderGrid(cal, byDay){
-  const {start, cells} = gridRange(app.cursor);
-  const today = new Date();
-  const g = document.createElement('div'); g.className = 'grid';
-  ['一','二','三','四','五','六','日'].forEach(w => { const d = document.createElement('div'); d.className = 'wd'; d.textContent = w; g.append(d); });
-  for(let i=0; i<cells; i++){
-    const d = addDays(start, i);
-    const cell = document.createElement('div');
-    cell.className = 'cell' + (d.getMonth()!==app.cursor.getMonth() ? ' out' : '') + (sameDay(d,today) ? ' today' : '');
-    cell.innerHTML = `<div class="d num">${d.getDate()}</div>`;
-    const list = byDay.get(dayKey(d)) || [];
-    const ul = document.createElement('ul');
-    const MAX = 4;
-    const room = list.length > MAX ? MAX-1 : MAX;
-    // Races first: a Champions League day has enough games to fill the cell.
-    const isRace = e => LG[e.lg].kind === 'race';
-    const hl = list.filter(isHl).sort((a,b) => isRace(b) - isRace(a)).slice(0, room);
-    const rest = list.filter(e => !isHl(e)).slice(0, room - hl.length);
-    const shown = [...hl, ...rest].sort((a,b) => a.date - b.date);
-    shown.forEach(e => { const li = document.createElement('li'); li.append(evButton(e)); ul.append(li); });
-    cell.append(ul);
-    if(list.length > MAX){
-      const more = document.createElement('button'); more.className = 'more';
-      more.textContent = `還有 ${list.length - (MAX-1)} 場`;
-      more.onclick = () => openDay(d, list);
-      cell.append(more);
-    }
-    g.append(cell);
+/* The calendar and the selected day */
+
+// What a cell says about the highlighted leagues: each race session, and one line for a football league.
+function sessions(list){
+  const out = [];
+  for(const e of list.filter(e => isHl(e) && !e.allDay)){
+    const {kind, name} = LG[e.lg];
+    if(kind === 'race') out.push({lg:e.lg, time:hm(e.date), text:e.list.replace('排位賽 Q', 'Q')});
+    else if(!out.some(x => x.lg === e.lg)) out.push({lg:e.lg, time:hm(e.date), text:`${name} ${list.filter(x => x.lg === e.lg).length} 場`});
   }
-  cal.textContent = ''; cal.append(g);
+  return out;
+}
+
+function cell(d, list, ribbonRows){
+  const today = new Date(), all = sessions(list);
+  const shown = all.length > MAX_SESSIONS ? all.slice(0, MAX_SESSIONS - 1) : all;
+  const counts = LEAGUES.map(l => [l.name, list.filter(e => e.lg === l.key && !isHl(e)).length]).filter(([, n]) => n);
+  const b = document.createElement('button');
+  b.className = 'cell' + (d.getMonth() !== app.cursor.getMonth() ? ' out' : '');
+  if(sameDay(d, today)) b.setAttribute('aria-current', 'date');
+  b.setAttribute('aria-pressed', String(sameDay(d, app.selected)));
+  b.setAttribute('aria-label', dayLabel(d, list));
+  b.style.setProperty('--rows', ribbonRows);
+  b.innerHTML = `<span class="d num">${d.getDate()}</span><span class="room"></span>`
+    + shown.map(s => `<span class="session" data-lg="${s.lg}"><b class="num">${s.time}</b>${s.text}</span>`).join('')
+    + (shown.length < all.length ? `<span class="session">還有 ${all.length - shown.length} 場</span>` : '')
+    + `<span class="counts">${counts.map(([name, n]) => `<span>${name} <b class="num">${n}</b></span>`).join('')}</span>`;
+  b.onclick = () => goTo(d);
+  return b;
+}
+
+function renderWide(cal, byDay){
+  const {start, cells} = gridRange(app.cursor);
+  const grid = document.createElement('div'); grid.className = 'grid';
+  grid.innerHTML = `<div class="weekdays" aria-hidden="true">${['一','二','三','四','五','六','日'].map(w => `<span>${w}</span>`).join('')}</div>`;
+  for(let i=0; i<cells; i+=7){
+    const monday = addDays(start, i), ribbons = weekRibbons(monday, byDay);
+    const row = document.createElement('div'); row.className = 'week';
+    row.style.setProperty('--rows', ribbons.length);
+    for(let n=0; n<7; n++){
+      const d = addDays(monday, n), c = cell(d, byDay.get(dayKey(d)) || [], rowsAt(ribbons, n));
+      c.style.gridColumn = n + 1;
+      row.append(c);
+    }
+    row.insertAdjacentHTML('beforeend', ribbonHtml(ribbons));
+    grid.append(row);
+  }
+  const panel = document.createElement('section'); panel.className = 'panel';
+  panel.append(...dayPanel(byDay));
+  const split = document.createElement('div'); split.className = 'split';
+  split.append(grid, panel);
+  // Redrawing after a click must not lose the keyboard's place.
+  const focused = document.activeElement?.closest?.('.cell') && cal.contains(document.activeElement);
+  cal.replaceChildren(split);
+  if(focused) grid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+
+// The heading and the games of the selected day.
+function dayPanel(byDay){
+  const d = app.selected, list = byDay.get(dayKey(d)) || [], today = sameDay(d, new Date());
+  const head = document.createElement('h3'); head.className = 'panelhead';
+  head.innerHTML = `<b>${today ? '今天' : `${d.getMonth()+1} 月 ${d.getDate()} 日`}</b><span>週${WD[d.getDay()]}</span><span class="daycount">${list.length} 場</span>`;
+  if(!list.length){
+    const none = document.createElement('div'); none.className = 'empty'; none.textContent = '這一天沒有符合條件的比賽。';
+    return [head, none];
+  }
+  if(!today) return [head, dayList(list)];
+  const {wrap, update} = todayList(list);
+  todayBlock = {sec: wrap, update};
+  return [head, wrap];
+}
+
+/* The month as a list */
+
+function toggleDay(sec, open){
+  const k = sec.dataset.day, past = sec.day < dayStart(new Date());
+  sec.classList.toggle('collapsed', !open);
+  if(past) open ? expandedDays.add(k) : expandedDays.delete(k);
+  else open ? collapsedDays.delete(k) : collapsedDays.add(k);
+  sec.querySelector('.dayhead').setAttribute('aria-expanded', String(open));
 }
 
 function renderList(cal, byDay, count){
@@ -76,45 +139,76 @@ function renderList(cal, byDay, count){
   }
   const wrap = document.createElement('div'); wrap.className = 'list';
   const today = new Date();
-  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const dim = new Date(app.cursor.getFullYear(), app.cursor.getMonth()+1, 0).getDate();
-  let firstUpcoming = null;   // today, or the next day with games
   for(let i=1; i<=dim; i++){
     const d = new Date(app.cursor.getFullYear(), app.cursor.getMonth(), i);
-    const list = byDay.get(dayKey(d));
+    const k = dayKey(d), list = byDay.get(k);
     if(!list) continue;
     const sec = document.createElement('section');
-    const k = dayKey(d);
-    const past = d < todayStart;   // before today, not including today
-    const closed = past ? !expandedDays.has(k) : collapsedDays.has(k);
-    sec.className = 'day' + (sameDay(d,today) ? ' today' : '') + (closed ? ' collapsed' : '');
+    const closed = d < dayStart(today) ? !expandedDays.has(k) : collapsedDays.has(k);   // past days start closed
+    sec.className = 'day' + (closed ? ' collapsed' : '');
+    sec.day = d; sec.dataset.day = k;
     sec.innerHTML = `<h3><button class="dayhead" aria-expanded="${!closed}"><span class="num dnum">${d.getDate()}</span><span>週${WD[d.getDay()]}</span>${sameDay(d,today) ? '<span class="now">今天</span>' : ''}<span class="daycount">${list.length} 場<span class="chev" aria-hidden="true">▾</span></span></button></h3>`;
-    sec.querySelector('.dayhead').onclick = ev => {
-      const nowClosed = sec.classList.toggle('collapsed');
-      if(past){ nowClosed ? expandedDays.delete(k) : expandedDays.add(k); }
-      else { nowClosed ? collapsedDays.add(k) : collapsedDays.delete(k); }
-      ev.currentTarget.setAttribute('aria-expanded', String(!nowClosed));
-    };
+    sec.querySelector('.dayhead').onclick = () => toggleDay(sec, sec.classList.contains('collapsed'));
     if(sameDay(d,today)){
       const {wrap: block, update} = todayList(list);
       sec.append(block);
-      todayBlock = {sec, key: k, update};
+      todayBlock = {sec, update};
     }else sec.append(dayList(list));
     wrap.append(sec);
-    if(!past && !firstUpcoming) firstUpcoming = sec;
   }
   cal.append(wrap);
-  const thisMonth = app.cursor.getFullYear()===today.getFullYear() && app.cursor.getMonth()===today.getMonth();
-  if(app.scrollToToday && thisMonth){
-    app.scrollToToday = false;
-    if(firstUpcoming) firstUpcoming.scrollIntoView({block:'start'});
-  }
 }
 
-// Moves the list on to the current time. Whatever is on screen stays where it is.
+const days = () => [...document.querySelectorAll('.list .day')];
+
+// Scrolls the list to the selected day, or to the next one with games. `open` also unfolds it.
+export function showSelected({open} = {}){
+  if(!onListPage()) return;
+  const all = days(), sec = all.find(s => s.day >= app.selected) || all.at(-1);
+  if(!sec) return;
+  if(open && sec.classList.contains('collapsed')) toggleDay(sec, true);
+  held = true;
+  app.selected = sec.day;
+  markDay();
+  const near = Math.abs(sec.getBoundingClientRect().top) < innerHeight * 1.5 && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  sec.scrollIntoView({block:'start', behavior: near ? 'smooth' : 'auto'});
+}
+
+// Selects the day at the top of the list while it scrolls. The last days cannot reach the top,
+// so the line that decides moves down over the last screen of the page.
+function followScroll(){
+  if(held || !onListPage()) return;
+  const top = $('.month').getBoundingClientRect().bottom + 60, room = innerHeight - top;
+  const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const line = top + Math.max(0, room - left);
+  const all = days(), sec = all.findLast(s => s.getBoundingClientRect().top <= line) || all[0];
+  if(!sec || sameDay(sec.day, app.selected)) return;
+  app.selected = sec.day;
+  markDay();
+}
+
+let queued = false;
+addEventListener('scroll', () => {
+  if(queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; followScroll(); });
+}, {passive:true});
+for(const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, () => { held = false; }, {passive:true});
+
+/* The clock */
+
+// Moves the page on to the current time. Whatever is on screen stays where it is.
 function followClock(){
-  if(!todayBlock || document.hidden) return;
-  if(todayBlock.key !== dayKey(new Date())){ render(); return; }
+  if(document.hidden) return;
+  const today = new Date();
+  if(drawnOn && drawnOn !== dayKey(today)){
+    const wasToday = dayKey(app.selected) === drawnOn;
+    render();
+    if(wasToday) goTo(today, {open:false});
+    return;
+  }
+  if(!todayBlock) return;
   const {sec, update} = todayBlock;
   const before = sec.getBoundingClientRect().bottom;
   update();
