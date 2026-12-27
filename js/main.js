@@ -9,6 +9,7 @@ import {initLeagues, renderLeagues} from './ui/leagues.js';
 import {initStatus, setStatus} from './ui/status.js';
 import {openSub} from './ui/subscription.js';
 import {initTeamPicker} from './ui/team-picker.js';
+import {initUpdates} from './update.js';
 import {$, bindBackdrop, dayStart, narrowMQ} from './utils.js';
 
 const load = () => loadSchedule({onLoading: () => setStatus('載入賽程中…'), onChange: render});
@@ -57,3 +58,4 @@ narrowMQ.addEventListener('change', () => { render(); showSelected(); });
 renderLeagues();
 render();
 load().then(() => showSelected());
+initUpdates();
