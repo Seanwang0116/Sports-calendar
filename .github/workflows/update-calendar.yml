@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 */2 * * *"   # 每 2 小時（UTC）跑一次
+    # 每 30 分鐘排一次，避開整點。GitHub 忙的時候會跳過，所以排得比需要的更密。
+    # 公開專案 60 天沒有更動時，GitHub 會停用這個排程；網頁發現資料太舊會提醒（js/data/schedule.js）。
+    - cron: "13,43 * * * *"
   workflow_dispatch:          # 可在 Actions 頁面手動執行
 
 permissions:

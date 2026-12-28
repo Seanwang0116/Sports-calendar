@@ -8,7 +8,7 @@ import {clearPicker, dayLabel, markDay, renderPicker} from './date-picker.js';
 import {dayList, todayList} from './day-list.js';
 import {isHl} from './event-button.js';
 import {ribbonHtml, rowsAt, weekRibbons} from './ribbons.js';
-import {renderStatus} from './status.js';
+import {lateNotice, renderStatus} from './status.js';
 
 const MAX_SESSIONS = 4;            // in one cell of the wide calendar
 const collapsedDays = new Set();   // days the user collapsed by hand
@@ -180,6 +180,12 @@ function renderList(cal, count){
       listToday = {sec, update};
     }else sec.append(dayList(list));
     wrap.append(sec);
+  }
+  const late = lateNotice(), first = [...wrap.children].find(s => s.day >= dayStart(today));   // where the list opens
+  if(late.length && first){
+    const line = document.createElement('div'); line.className = 'status late';
+    line.append(...late);
+    first.querySelector('h3').after(line);
   }
   cal.append(wrap);
 }

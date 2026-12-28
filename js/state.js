@@ -26,6 +26,7 @@ export const app = {
   events: [],
   failed: [],            // one message per league that did not load
   stale: null,           // set when only an older copy of the data could be shown (schedule.js)
+  late: 0,               // days since the site's data was made, once that is too long (schedule.js)
   blocked: false,        // every request was refused, so the network is the likely cause
   selected: dayStart(today),   // the day whose games are shown, or at the top of the list
   page: 'list',          // on phones: list, month or leagues

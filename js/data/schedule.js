@@ -3,12 +3,13 @@ import {LEAGUES, LG} from '../config.js';
 import {app, state} from '../state.js';
 import {addDays, dayStart, gridRange, ymd} from '../utils.js';
 import {espnBoards, espnMonths, resetEspn} from './espn.js';
-import {getLocal, localBoards, outdated, resetLocal} from './local.js';
+import {getLocal, lastMade, localBoards, outdated, resetLocal} from './local.js';
 import {normalize, raceWeekend} from './normalize.js';
 
 const cache = new Map();           // league and range -> its events, and the data they came from
 const liveKeys = new Set();        // leagues shown from local data, refreshed from ESPN after render
 let loadToken = 0;
+const DAY = 864e5, LATE = 2 * DAY;  // updates come every few hours; the longest gap so far was 28 hours
 
 async function getLeague(lg, fromD, toD){
   const key = `${lg.key}|${ymd(fromD)}|${ymd(toD)}`;
@@ -42,7 +43,7 @@ function toEvents(lg, boards){
 // onLoading runs before the requests; onChange runs each time app.events has new content.
 export async function loadSchedule({onLoading, onChange}){
   const token = ++loadToken;
-  app.stale = null;
+  app.stale = null; app.late = 0;
   const {start, end} = gridRange(app.cursor);
   const from = addDays(start,-1), to = addDays(end,1);
   const enabled = LEAGUES.filter(l => state.enabled[l.key]);
@@ -60,10 +61,12 @@ export async function loadSchedule({onLoading, onChange}){
     if(token !== loadToken) return;
     const times = old.map(l => Date.parse(now[enabled.indexOf(l)]?.updated)).filter(t => t);
     app.stale = times.length ? {all: old.length === enabled.length, names: old.map(l => l.name), date: new Date(Math.min(...times))} : null;
+    const age = Date.now() - lastMade();
+    app.late = lastMade() && age > LATE ? Math.floor(age / DAY) : 0;
     const newer = now.some((d, i) => d !== shown[i]);
     if(newer) await collect(enabled, from, to, token);
     if(token !== loadToken) return;
-    if(newer || app.stale) onChange();
+    if(newer || app.stale || app.late) onChange();
     refreshLive(token, enabled.filter(l => liveKeys.has(l.key)), from, to, onChange);
   }
 }
@@ -86,7 +89,7 @@ async function collect(enabled, from, to, token){
   app.events = all.filter(e => seen.has(e.id) ? false : seen.add(e.id)).sort((a,b) => a.date - b.date);
 }
 
-// Local data can be up to 2 hours old. Where ESPN is reachable (e.g. a Safari tab), pull the
+// Local data can be several hours old. Where ESPN is reachable (e.g. a Safari tab), pull the
 // last few days again for live scores. In the home-screen app this fails quietly.
 async function refreshLive(token, leagues, from, to, onChange){
   const now = new Date(), t0 = addDays(now,-2), t1 = addDays(now,1);

@@ -7,6 +7,7 @@ const SAVED = 'sports-calendar-data';
 const localData = new Map();       // league key -> Promise of its calendar/data JSON (or null)
 const checks = new Map();          // league key -> Promise of whether the network answered
 let skipSaved = false;             // the user asked to load again
+let newest = 0;                    // when the newest file the network gave us was made
 
 export function getLocal(lg){
   if(!HOSTED) return Promise.resolve(null);
@@ -14,14 +15,19 @@ export function getLocal(lg){
   return localData.get(lg.key);
 }
 
-// The time the file was made differs every 2 hours even when the games do not.
+// The time the file was made differs with every update even when the games do not.
 const games = text => text.replace(/"updated":\s*"[^"]*"/, '');
 
 async function read(key){
   const url = new URL(`${key}.json`, DATA).href;
   // Resolves to null unless the network answers with real data (not, say, a Wi-Fi login page).
   const request = fetch(url, {cache:'no-cache'}).then(r => r.ok ? r.text() : null)
-    .then(text => text && {text, data:JSON.parse(text)}).catch(() => null);
+    .then(text => {
+      if(!text) return null;
+      const data = JSON.parse(text);
+      newest = Math.max(newest, Date.parse(data.updated) || 0);
+      return {text, data};
+    }).catch(() => null);
   const store = await window.caches?.open(SAVED).catch(() => null);
   const saved = await store?.match(url).then(r => r?.text()).catch(() => null);
   const keep = text => store?.put(url, new Response(text)).catch(() => {});
@@ -47,6 +53,10 @@ export async function outdated(leagues){
   const answered = await Promise.all(leagues.map(async l => await getLocal(l) === null || await checks.get(l.key)));
   return leagues.filter((l, i) => !answered[i]);
 }
+
+// When the site's data was last made, as the network says; 0 if it has not answered. The data in
+// use can carry an older time, because a copy with the same games is not replaced.
+export const lastMade = () => newest;
 
 export async function localBoards(lg, fromD, toD){
   const d = await getLocal(lg);

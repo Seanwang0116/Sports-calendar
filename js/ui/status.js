@@ -1,6 +1,7 @@
 // The status line above the games.
+import {UPDATES_PAGE} from '../config.js';
 import {app} from '../state.js';
-import {hm} from '../utils.js';
+import {hm, narrowMQ} from '../utils.js';
 import {diagnose, inFrame} from './diagnose.js';
 
 let onReload = () => {};
@@ -13,6 +14,15 @@ export function setStatus(msg){
     el.textContent = '';
     if(msg){ const s = document.createElement('span'); s.textContent = msg; el.append(s); }
   }
+}
+
+// What to say when the site's data is no longer being updated.
+export function lateNotice(){
+  if(!app.late || app.stale) return [];
+  const e = document.createElement('span'), a = document.createElement('a');
+  e.textContent = `賽程已經 ${app.late} 天沒有更新，可能是 GitHub 停掉了自動更新`;
+  a.textContent = '到 GitHub 重新啟用'; a.href = UPDATES_PAGE; a.target = '_blank'; a.rel = 'noopener';
+  return [e, a];
 }
 
 export function renderStatus(count){ lines.forEach(el => fill(el, count)); }
@@ -28,6 +38,8 @@ function fill(el, count){
     b.textContent = '重新載入'; b.onclick = onReload;
     el.append(e, b);
   }
+  // The list on phones opens at today, far below this line, and shows it there (calendar.js).
+  if(!(narrowMQ.matches && el.closest('#listPage'))) el.append(...lateNotice());
   if(app.failed.length){
     const e = document.createElement('span'); e.className = 'err';
     if(app.blocked && inFrame){

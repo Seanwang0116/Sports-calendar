@@ -19,7 +19,7 @@ export const LEAGUES = [
 export const LG = Object.fromEntries(LEAGUES.map(l=>[l.key,l]));
 export const API = 'https://site.api.espn.com/apis/site/v2/sports';
 export const STORE = 'my-sports-calendar-v1';
-export const APP_VERSION = '3.9';
+export const APP_VERSION = '4.0';
 export const APP_DATE = '2026-12-28';
 
 // Same-origin copy of the ESPN data, written by build_ics.py. The iOS home-screen app
@@ -27,4 +27,6 @@ export const APP_DATE = '2026-12-28';
 export const HOSTED = /^https?:$/.test(location.protocol);
 
 export const DATA = new URL('calendar/data/', location.href);
+// Where the owner can turn the scheduled updates on again after GitHub has stopped them.
+export const UPDATES_PAGE = 'https://github.com/Seanwang0116/Sports-calendar/actions/workflows/update-calendar.yml';
 export const WD = ['日','一','二','三','四','五','六'];

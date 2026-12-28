@@ -142,7 +142,8 @@ main{padding:24px 28px 40px;min-width:0;min-height:100vh}
 
 .status{min-height:22px;font-size:13px;color:var(--muted);margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .status .err{color:var(--err)}
-.status button{border:0;background:none;padding:0;text-decoration:underline;color:var(--control);font-size:13px}
+.status :is(button,a){border:0;background:none;padding:0;text-decoration:underline;color:var(--control);font-size:13px}
+.status a{padding:8px 0}
 
 /* the calendar on wider screens, with the selected day beside it */
 .split{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
@@ -381,6 +382,7 @@ textarea.cfg{width:100%;min-height:150px;padding:12px 14px;border-radius:18px;
   .dlg-actions .btn{flex:1 1 auto}
   .btn.icon{width:44px}
   .status{padding:0 6px}
+  .status.late{gap:0 10px}
 
   /* One week at a time; every week leaves room for as many ribbons as the fullest one. */
   .picker{flex:0 0 100%;min-width:0;margin-top:8px}
